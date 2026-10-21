@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Panoview
+Comment=360 Degree Panorama Viewer
+Exec=panoview
+Icon=/usr/share/pixmaps/panoview icon.png
+Terminal=false
+Categories=Graphics;2DGraphics;Viewer;
+StartupNotify=true
+StartupWMClass=panoview
