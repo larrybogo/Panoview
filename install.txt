@@ -1,7 +1,7 @@
 PANOVIEW - 360 PANORAMA VIEWER
 ==============================
 
-Version: 1.0.1
+Version: 1.0.2
 Platform: Linux (Debian)
 Dependencies: Qt6 (Core, Gui, Widgets, OpenGL, OpenGLWidgets, Concurrent), OpenGL
 (No OpenCV is required by the viewer.)
@@ -29,7 +29,7 @@ BUILD FROM SOURCE
 INSTALL FROM A PACKAGE
 ----------------------
 
-   sudo dpkg -i build/panoview-1.0.1-Linux.deb
+   sudo dpkg -i build/panoview-1.0.2-Linux.deb
 
 The package installs:
 

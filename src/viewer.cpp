@@ -144,7 +144,11 @@ void Viewer::initializeGL() {
     if (!image.isNull()) {
         glGenTextures(1, &texId);
         glBindTexture(GL_TEXTURE_2D, texId);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        // QImage RGB888 scanlines are 4-byte aligned.  Asking GL for 1-byte
+        // alignment made GL read each row three bytes short whenever the width
+        // was not a multiple of 4, shearing/warping the texture.  The old
+        // "blurred image" workaround set this to 1; use Qt's real alignment.
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, image.width(), image.height(),
                      0, GL_RGB, GL_UNSIGNED_BYTE, image.constBits());
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -161,7 +165,7 @@ void Viewer::paintGL() {
     if (!image.isNull() && texId == 0) {
         glGenTextures(1, &texId);
         glBindTexture(GL_TEXTURE_2D, texId);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, image.width(), image.height(),
                      0, GL_RGB, GL_UNSIGNED_BYTE, image.constBits());
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);

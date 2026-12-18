@@ -77,9 +77,9 @@ int main(int argc, char *argv[]) {
 
     QApplication app(argc, argv);
     app.setApplicationName("Panoview");
-    app.setDesktopFileName("panoview.desktop");
+    app.setDesktopFileName("panoview");
     app.setOrganizationName("Panoview");
-    app.setApplicationVersion("1.0.1");
+    app.setApplicationVersion("1.0.2");
 
     QIcon icon(findAsset({"panoview.png", "icons/panoview-icon.png",
                           "panoview icon.png"}));
@@ -110,18 +110,12 @@ int main(int argc, char *argv[]) {
         splash->setGraphicsEffect(splashEff);
         splashEff->setOpacity(1.0);
 
-        // Fade the splash's opacity, not its boolean visible property (the
-        // latter logged "you're trying to animate a non-existing property").
+        // Close the splash reliably after three seconds.  Fading a top-level
+        // QSplashScreen via QGraphicsOpacityEffect did not actually hide it;
+        // switching to opacity animation left the splash on screen forever.
         QTimer *fadeTimer = new QTimer(splash);
         fadeTimer->setSingleShot(true);
-        QObject::connect(fadeTimer, &QTimer::timeout, splash, [splash, splashEff]() {
-            QPropertyAnimation *anim = new QPropertyAnimation(splashEff, "opacity", splash);
-            anim->setDuration(3000);
-            anim->setStartValue(1.0);
-            anim->setEndValue(0.0);
-            QObject::connect(anim, &QPropertyAnimation::finished, splash, &QSplashScreen::close);
-            anim->start(QAbstractAnimation::DeleteWhenStopped);
-        });
+        QObject::connect(fadeTimer, &QTimer::timeout, splash, &QSplashScreen::close);
         fadeTimer->start(3000);
         splash->installEventFilter(new SplashClickFilter(splash));
     }
