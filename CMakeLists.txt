@@ -1,12 +1,15 @@
 cmake_minimum_required(VERSION 3.16)
-project(panoview VERSION 1.0.0 LANGUAGES CXX)
+project(panoview VERSION 1.0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
+# The viewer itself uses Qt6 + OpenGL only.  The old OpenCV dependency was
+# used solely by an unwired inpainter stub and made a clean build fail on
+# machines without libopencv-dev.
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets OpenGL OpenGLWidgets Concurrent)
-find_package(OpenCV REQUIRED)
 
 add_executable(panoview
     src/viewer.cpp
@@ -14,15 +17,13 @@ add_executable(panoview
     src/viewstate.h
     src/viewstate.cpp
     src/shaders.h
-    src/inpainter.h
-    src/inpainter.cpp
     src/filmstrip.h
     src/main.cpp
 )
 
+target_include_directories(panoview PRIVATE src)
 target_link_libraries(panoview PRIVATE
     Qt6::Core Qt6::Gui Qt6::Widgets Qt6::OpenGL Qt6::OpenGLWidgets Qt6::Concurrent
-    ${OpenCV_LIBS}
 )
 
 set_target_properties(panoview PROPERTIES
@@ -30,32 +31,34 @@ set_target_properties(panoview PROPERTIES
     PREFIX ""
 )
 
-# --- Install sample images ---
-install(DIRECTORY "/home/des/panoview-1.0.0/Sample 360  panos/" DESTINATION "share/panoview/Sample 360 panos" USE_SOURCE_PERMISSIONS)
+# All destinations are relative to the install prefix.  The previous file
+# hard-coded the author's /home/des/panoview-1.0.0 tree and /opt/panoview,
+# which is why a .deb built elsewhere shipped without its samples or logo.
+install(TARGETS panoview RUNTIME DESTINATION bin)
+install(DIRECTORY "${CMAKE_SOURCE_DIR}/Sample 360  panos/"
+        DESTINATION "share/panoview/Sample 360 panos"
+        USE_SOURCE_PERMISSIONS)
+install(FILES "${CMAKE_SOURCE_DIR}/icons/panoview-icon.png"
+        DESTINATION "share/panoview" RENAME "panoview.png")
+install(FILES "${CMAKE_SOURCE_DIR}/Panoview logo.png"
+        DESTINATION "share/panoview" RENAME "panoview-logo.png")
+install(FILES "${CMAKE_SOURCE_DIR}/icons/panoview-icon.png"
+        DESTINATION "share/icons/hicolor/512x512/apps" RENAME "panoview.png")
+install(FILES "${CMAKE_SOURCE_DIR}/panoview.desktop"
+        DESTINATION "share/applications")
+install(FILES "${CMAKE_SOURCE_DIR}/LICENSE"
+        DESTINATION "share/doc/panoview")
 
-# --- Install icon ---
-install(FILES "/home/des/panoview-1.0.0/panoview icon.png" DESTINATION /usr/share/pixmaps/)
-
-# --- Install logo ---
-install(FILES "/home/des/panoview-1.0.0/Panoview logo.png" DESTINATION /opt/panoview/share/panoview/)
-
-# --- Install desktop entry ---
-install(FILES "/home/des/panoview-1.0.0/panoview.desktop" DESTINATION /usr/share/applications/)
-
-# --- Install rules ---
-install(TARGETS panoview DESTINATION /usr/local/bin)
-
-# --- CPack DEB config ---
 set(CPACK_PACKAGE_NAME "panoview")
-set(CPACK_PACKAGE_VERSION "1.0.0")
+set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "360 panorama viewer")
-set(CPACK_PACKAGE_CONTACT "des <des@example.com>")
-set(CPACK_DEBIAN_PACKAGE_MAINTAINER "des")
+set(CPACK_PACKAGE_CONTACT "Larry Bogo")
+set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Larry Bogo")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
-set(CPACK_DEBIAN_PACKAGE_DEPENDS "libgl1 | libgl1-mesa-glx")
 set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "amd64")
+set(CPACK_DEBIAN_PACKAGE_SECTION "graphics")
 set(CPACK_GENERATOR "DEB")
-set(CPACK_PACKAGING_INSTALL_PREFIX "/opt/panoview")
+set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
 set(CPACK_OUTPUT_FILE_PREFIX "${CMAKE_BINARY_DIR}")
 
 include(CPack)

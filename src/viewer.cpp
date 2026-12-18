@@ -52,7 +52,20 @@ void Viewer::loadImage(const QString &path) {
     }
     imagePath = path;
     emit imageLoaded(path);
-    yaw = 0; pitch = 0; fov = 90;
+    // Restore the saved default view when there is one; otherwise start level.
+    ViewState state;
+    if (state.load(path)) {
+        yaw = state.yaw;
+        pitch = state.pitch;
+        fov = state.fov;
+    } else {
+        yaw = 0; pitch = 0; fov = 90;
+    }
+    if (texId != 0) {
+        makeCurrent();
+        glDeleteTextures(1, &texId);
+        doneCurrent();
+    }
     update();
     texId = 0; // force texture rebuild for new image
 }
@@ -217,9 +230,15 @@ void Viewer::keyPressEvent(QKeyEvent *e) {
         case Qt::Key_Right: yaw += rad; break;
         case Qt::Key_Up:    pitch += rad; break;
         case Qt::Key_Down:  pitch -= rad; break;
+        case Qt::Key_W:     pitch += rad; break;
+        case Qt::Key_A:     yaw -= rad; break;
+        case Qt::Key_D:     yaw += rad; break;
         case Qt::Key_Plus:  fov += 5; break;
         case Qt::Key_Minus: fov -= 5; break;
-        case Qt::Key_S: if (e->modifiers() & Qt::ControlModifier) saveCurrentView(); break;
+        case Qt::Key_S:
+            if (e->modifiers() & Qt::ControlModifier) saveCurrentView();
+            else pitch -= rad;
+            break;
         default: QWidget::keyPressEvent(e); return;
     }
     update();

@@ -14,12 +14,42 @@
 #include <QPixmap>
 #include <QTimer>
 #include <QDir>
+#include <QStringList>
+#include <QSurfaceFormat>
+#include <QIcon>
+#include <QAbstractAnimation>
 #include <functional>
 #include <QToolButton>
 #include <QHBoxLayout>
 #include <QGridLayout>
 #include "viewer.h"
 #include "filmstrip.h"
+
+// Look for the logo, icon and sample folder next to the binary, in the source
+// tree, or in the share/panoview locations used by an installed package.
+// Previously these were hard-coded under /opt/panoview, so a normal build or
+// .deb had no splash, icon or samples.
+static QString findAsset(const QStringList &names)
+{
+    const QString appDir = QCoreApplication::applicationDirPath();
+    QStringList roots;
+    const QString env = qEnvironmentVariable("PANOVIEW_ASSETS");
+    if (!env.isEmpty()) roots << env;
+    roots << appDir
+          << appDir + "/.."
+          << appDir + "/../share/panoview"
+          << "/usr/local/share/panoview"
+          << "/usr/share/panoview"
+          << "/opt/panoview/share/panoview";
+    for (const QString &root : roots) {
+        for (const QString &name : names) {
+            const QString candidate = QDir(root).filePath(name);
+            if (QFileInfo::exists(candidate))
+                return QDir::cleanPath(candidate);
+        }
+    }
+    return {};
+}
 
 class SplashClickFilter : public QObject {
 public:
@@ -35,13 +65,24 @@ public:
 };
 
 int main(int argc, char *argv[]) {
+    // The viewer shader is GLSL 3.30 core and the class derives from
+    // QOpenGLFunctions_3_3_Core.  Request a 3.3 core context explicitly so
+    // this does not depend on the driver's default (a newer Mesa/Qt can make
+    // the old default context incompatible and the GL init fails).
+    QSurfaceFormat surfaceFormat;
+    surfaceFormat.setVersion(3, 3);
+    surfaceFormat.setProfile(QSurfaceFormat::CoreProfile);
+    surfaceFormat.setSwapInterval(1);
+    QSurfaceFormat::setDefaultFormat(surfaceFormat);
+
     QApplication app(argc, argv);
     app.setApplicationName("Panoview");
     app.setDesktopFileName("panoview.desktop");
     app.setOrganizationName("Panoview");
-    app.setApplicationVersion("1.0.0");
+    app.setApplicationVersion("1.0.1");
 
-    QIcon icon = QIcon("/opt/panoview/icons/panoview/panoview icon.png");
+    QIcon icon(findAsset({"panoview.png", "icons/panoview-icon.png",
+                          "panoview icon.png"}));
     if (icon.isNull()) {
         icon = QIcon(":/panoview-icon");
     }
@@ -57,10 +98,9 @@ int main(int argc, char *argv[]) {
     window.setWindowIcon(icon);
 
     QSplashScreen *splash = nullptr;
-    QString logoPath = "/opt/panoview/share/panoview/Panoview logo.png";
-    QString logoPath2 = "/opt/panoview/share/panoview/panoview logo.png";
-    QString logo = QFileInfo::exists(logoPath) ? logoPath : logoPath2;
-    if (QFileInfo::exists(logo)) {
+    QString logo = findAsset({"panoview-logo.png", "Panoview logo.png",
+                              "panoview logo.png"});
+    if (!logo.isEmpty()) {
         QPixmap scaledLogo = QPixmap(logo).scaled(512, 512, Qt::KeepAspectRatio, Qt::SmoothTransformation);
         splash = new QSplashScreen(scaledLogo, Qt::WindowStaysOnTopHint | Qt::FramelessWindowHint);
         splash->show();
@@ -70,17 +110,17 @@ int main(int argc, char *argv[]) {
         splash->setGraphicsEffect(splashEff);
         splashEff->setOpacity(1.0);
 
+        // Fade the splash's opacity, not its boolean visible property (the
+        // latter logged "you're trying to animate a non-existing property").
         QTimer *fadeTimer = new QTimer(splash);
         fadeTimer->setSingleShot(true);
-        QObject::connect(fadeTimer, &QTimer::timeout, splash, [splash]() {
-            QPropertyAnimation *anim = new QPropertyAnimation(splash, "visible");
+        QObject::connect(fadeTimer, &QTimer::timeout, splash, [splash, splashEff]() {
+            QPropertyAnimation *anim = new QPropertyAnimation(splashEff, "opacity", splash);
             anim->setDuration(3000);
             anim->setStartValue(1.0);
             anim->setEndValue(0.0);
-            QObject::connect(anim, &QPropertyAnimation::finished, splash, [splash]() {
-                splash->close();
-            });
-            anim->start();
+            QObject::connect(anim, &QPropertyAnimation::finished, splash, &QSplashScreen::close);
+            anim->start(QAbstractAnimation::DeleteWhenStopped);
         });
         fadeTimer->start(3000);
         splash->installEventFilter(new SplashClickFilter(splash));
@@ -237,9 +277,9 @@ int main(int argc, char *argv[]) {
     if (argc > 1) {
         viewer->loadImage(argv[1]);
     } else {
-        QString sampleDir = "/opt/panoview/share/panoview/Sample 360 panos";
+        QString sampleDir = findAsset({"Sample 360 panos", "Sample 360  panos"});
         QDir dir(sampleDir);
-        if (dir.exists()) {
+        if (!sampleDir.isEmpty() && dir.exists()) {
             QStringList filters;
             filters << "*.jpg" << "*.jpeg" << "*.png";
             QStringList files = dir.entryList(filters, QDir::Files, QDir::Name);

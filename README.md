@@ -1,11 +1,11 @@
 # Panoview - 360 Degree Panorama Viewer
 
-A lightweight, open-source 360-degree panorama viewer built with Qt6 and OpenCV. View equirectangular images with smooth mouse controls, keyboard shortcuts, and a clean interface.
+A lightweight, open-source 360-degree panorama viewer built with Qt6 and OpenGL. View equirectangular images with smooth mouse controls, keyboard shortcuts, and a clean interface.
 
 ## Key Features
 
 - **Full-Screen 360° Viewing**: View panoramic images with smooth mouse drag controls
-- **Intuitive Navigation**: 
+- **Intuitive Navigation**:
   - Left/Right arrow keys: pan horizontally
   - Up/Down arrow keys: tilt vertically
   - Mouse wheel: zoom in/out
@@ -19,7 +19,7 @@ A lightweight, open-source 360-degree panorama viewer built with Qt6 and OpenCV.
 
 ## Installation
 
-### From Source (Recommended for latest version)
+### From Source
 
 1. Clone the repository:
    ```bash
@@ -27,32 +27,35 @@ A lightweight, open-source 360-degree panorama viewer built with Qt6 and OpenCV.
    cd Panoview
    ```
 
-2. Install dependencies:
+2. Install the build dependencies (Qt6 only; the viewer does not use OpenCV):
    ```bash
-   sudo apt install build-essential cmake libqt6core6 libqt6gui6 libqt6widgets6 libqt6opengl6 \
-   libopencv-dev libgl1-mesa-glx
+   sudo apt install build-essential cmake qt6-base-dev libgl1 libegl1
    ```
 
 3. Build the project:
    ```bash
-   mkdir build && cd build
-   cmake ..
-   make
+   cmake -S . -B build
+   cmake --build build -j
    ```
 
 4. Run the application:
    ```bash
-   ./panoview
+   ./build/panoview
    ```
 
-### From Pre-built Package
+5. (Optional) Build a .deb package:
+   ```bash
+   cd build && cpack -G DEB
+   ```
 
-Download the latest .deb package:
-- [panoview-1.0.0-Linux.deb](https://github.com/larrybogo/Panoview/releases/latest)
+The package installs `/usr/bin/panoview`, its icon, desktop entry and samples under `/usr/share/panoview`.
 
-Install with:
+### From a package
+
+Install the built package with:
+
 ```bash
-sudo dpkg -i panoview-1.0.0-Linux.deb
+sudo dpkg -i build/panoview-1.0.1-Linux.deb
 ```
 
 ## Usage
@@ -71,9 +74,14 @@ sudo dpkg -i panoview-1.0.0-Linux.deb
 - `Screenshots/` - Application screenshots
 - `panoview.desktop` - Desktop entry for Linux
 
+## Notes
+
+- The viewer loads very large panoramas but displays them at up to 4096×4096, which keeps the GL texture to a safe size.
+- The optional `src/inpaint_tripod.py` helper is separate and still requires OpenCV/numpy; it is not part of the viewer build.
+
 ## License
 
-MIT License - see LICENSE file for details
+MIT License - see the LICENSE file for details.
 
 ## Contact
 

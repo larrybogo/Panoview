@@ -1,37 +1,56 @@
 PANOVIEW - 360 PANORAMA VIEWER
 ==============================
 
-Version: 1.0.0
+Version: 1.0.1
 Platform: Linux (Debian)
-Dependencies: Qt6, OpenCV, OpenGL
+Dependencies: Qt6 (Core, Gui, Widgets, OpenGL, OpenGLWidgets, Concurrent), OpenGL
+(No OpenCV is required by the viewer.)
 
-INSTALLATION
-------------
+BUILD FROM SOURCE
+-----------------
 
-1. Install dependencies:
-   sudo apt install libqt6core6 libqt6gui6 libqt6widgets6 libqt6opengl6 libqt6openglwidgets6 libopencv-core410 libopencv-imgproc410 libopencv-highgui410 libgl1 libegl1 libxcb1 libglib2.0-0
+1. Install the build dependencies:
 
-2. Install via package:
-   sudo dpkg -i panoview-1.0.0-Linux.deb
+   sudo apt install build-essential cmake qt6-base-dev libgl1 libegl1
 
-3. Run the program:
-   panoview [image_path]
+2. Configure and build:
+
+   cmake -S . -B build
+   cmake --build build -j
+
+3. Run:
+
+   ./build/panoview
+
+4. Optional .deb:
+
+   cd build && cpack -G DEB
+
+INSTALL FROM A PACKAGE
+----------------------
+
+   sudo dpkg -i build/panoview-1.0.1-Linux.deb
+
+The package installs:
+
+   /usr/bin/panoview
+   /usr/share/panoview/Sample 360 panos/
+   /usr/share/panoview/panoview.png
+   /usr/share/panoview/panoview-logo.png
+   /usr/share/icons/hicolor/512x512/apps/panoview.png
+   /usr/share/applications/panoview.desktop
 
 USAGE FEATURES
 --------------
 
-- **Navigation**: ◀ ▶ buttons with fade animation and keyboard shortcuts
-- **Film strip**: Thumbnails of all images in current folder at bottom of window
-  - Click thumbnails to navigate between panoramas
-  - Current image highlighted with blue border
-- **Drag-and-drop**: Drop any panorama image file onto the window to load it
-- **Keyboard shortcuts**:
-  - Arrow keys: Navigate between images
-  - W/A/S/D: Rotate view
-  - + / - : Zoom in/out
-  - S+Ctrl: Save current view
-- **Status display**: Shows yaw/pitch/fov values and filename
+- Navigation: prev/next buttons with fade animation and keyboard shortcuts
+- Film strip: thumbnails of the explicitly opened images
+- Drag-and-drop: drop any panorama image file onto the window to load it
+- Keyboard shortcuts:
+  - Arrow keys / W A S D: rotate view
+  - Mouse wheel / + -: zoom
+  - Ctrl+S: save default view
+- Status display: shows yaw/pitch/fov values and filename
 
-The forward/back navigation buttons are already implemented in src/main.cpp (◀ ▶ with fade effects, connected to Viewer::previousImage()/nextImage()).
-
-All requirements have been successfully implemented and tested.
+The optional src/inpaint_tripod.py helper requires Python OpenCV/numpy and is
+not part of the viewer build.
