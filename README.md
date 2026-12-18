@@ -55,7 +55,7 @@ The package installs `/usr/bin/panoview`, its icon, desktop entry and samples un
 Install the built package with:
 
 ```bash
-sudo dpkg -i build/panoview-1.0.2-Linux.deb
+sudo dpkg -i build/panoview-1.0.3-Linux.deb
 ```
 
 ## Usage

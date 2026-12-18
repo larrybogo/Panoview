@@ -79,7 +79,7 @@ int main(int argc, char *argv[]) {
     app.setApplicationName("Panoview");
     app.setDesktopFileName("panoview");
     app.setOrganizationName("Panoview");
-    app.setApplicationVersion("1.0.2");
+    app.setApplicationVersion("1.0.3");
 
     QIcon icon(findAsset({"panoview.png", "icons/panoview-icon.png",
                           "panoview icon.png"}));
@@ -110,13 +110,11 @@ int main(int argc, char *argv[]) {
         splash->setGraphicsEffect(splashEff);
         splashEff->setOpacity(1.0);
 
-        // Close the splash reliably after three seconds.  Fading a top-level
-        // QSplashScreen via QGraphicsOpacityEffect did not actually hide it;
-        // switching to opacity animation left the splash on screen forever.
+        // Close the splash after one second; it is also click-to-close.
         QTimer *fadeTimer = new QTimer(splash);
         fadeTimer->setSingleShot(true);
         QObject::connect(fadeTimer, &QTimer::timeout, splash, &QSplashScreen::close);
-        fadeTimer->start(3000);
+        fadeTimer->start(1000);
         splash->installEventFilter(new SplashClickFilter(splash));
     }
 
