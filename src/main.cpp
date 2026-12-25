@@ -22,6 +22,7 @@
 #include <QToolButton>
 #include <QHBoxLayout>
 #include <QGridLayout>
+#include <QMessageBox>
 #include "viewer.h"
 #include "filmstrip.h"
 
@@ -88,7 +89,10 @@ int main(int argc, char *argv[]) {
     }
     app.setWindowIcon(icon);
 
-    QImageReader::setAllocationLimit(2048);
+    // The viewer enforces its own GPU texture budget and decodes oversized
+    // panoramas at a reduced size on a worker thread. Qt's default per-image
+    // allocation cap would otherwise reject legitimate large panoramas.
+    QImageReader::setAllocationLimit(0);
 
     QMainWindow window;
     window.setWindowTitle("Panoview - 360 Image Viewer");
@@ -248,6 +252,19 @@ int main(int argc, char *argv[]) {
 
     QStatusBar *statusBar = window.statusBar();
     statusBar->showMessage("Panoview ready");
+    QObject::connect(viewer, &Viewer::notification,
+        [statusBar](const QString &message) {
+            statusBar->showMessage(message, 5000);
+        });
+    QObject::connect(viewer, &Viewer::imageLoadStarted,
+        [statusBar](const QString &path) {
+            statusBar->showMessage("Loading " + QFileInfo(path).fileName() + "…");
+        });
+    QObject::connect(viewer, &Viewer::imageLoadFailed,
+        [&window](const QString &path, const QString &message) {
+            QMessageBox::warning(&window, "PanoView — Could not load image",
+                                 QString("%1\n\n%2").arg(path, message));
+        });
     QObject::connect(viewer, &Viewer::viewChanged,
         [statusBar](double yaw, double pitch, double fov) {
             statusBar->showMessage(

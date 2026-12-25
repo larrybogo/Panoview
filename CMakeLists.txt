@@ -14,6 +14,8 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets OpenGL OpenGLWidgets Concu
 add_executable(panoview
     src/viewer.cpp
     src/viewer.h
+    src/imageloader.cpp
+    src/imageloader.h
     src/viewstate.h
     src/viewstate.cpp
     src/shaders.h

@@ -29,5 +29,8 @@ Thumbs.db
 # Log files
 # SESSION_LOG.md
 
+# Local test output (screenshots, generated panoramas, logs)
+.test/
+
 # Keep desktop file
 !panoview.desktop
