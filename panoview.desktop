@@ -1,11 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=Panoview
-Comment=360 Degree Panorama Viewer
-Exec=panoview %f
+Name=PanoView
+GenericName=Panorama Viewer
+Comment=Professional 360° panorama viewer
+Exec=panoview %F
 Icon=panoview
 Terminal=false
 Categories=Graphics;2DGraphics;Viewer;
-MimeType=image/jpeg;image/png;image/webp;
+MimeType=image/jpeg;image/png;image/tiff;image/webp;image/bmp;
 StartupNotify=true
 StartupWMClass=panoview

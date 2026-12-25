@@ -1,0 +1,28 @@
+<RCC>
+  <qresource prefix="/">
+    <file>icons/check-ink.png</file>
+    <file>icons/check.png</file>
+    <file>icons/close.png</file>
+    <file>icons/compress.png</file>
+    <file>icons/down-muted.png</file>
+    <file>icons/down.png</file>
+    <file>icons/expand.png</file>
+    <file>icons/export.png</file>
+    <file>icons/folder.png</file>
+    <file>icons/grid.png</file>
+    <file>icons/help.png</file>
+    <file>icons/image.png</file>
+    <file>icons/info.png</file>
+    <file>icons/keyboard.png</file>
+    <file>icons/left.png</file>
+    <file>icons/mark.png</file>
+    <file>icons/pause.png</file>
+    <file>icons/play.png</file>
+    <file>icons/reset.png</file>
+    <file>icons/right.png</file>
+    <file>icons/save.png</file>
+    <file>icons/sliders.png</file>
+    <file>icons/up-muted.png</file>
+    <file>icons/up.png</file>
+  </qresource>
+</RCC>

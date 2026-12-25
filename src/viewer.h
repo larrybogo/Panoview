@@ -40,8 +40,10 @@ public:
     void nextImage();
     void setPlaylist(const QStringList &paths);
     QStringList playlist() const { return m_playlist; }
+    QStringList navigationImages() const { return navigationList(); }
     QString currentImagePath() const { return m_imagePath; }
     bool isLoading() const { return !m_loadingPath.isEmpty(); }
+    bool isDragging() const { return m_dragging; }
 
     void setDefaultView(double y, double p, double f);
     void saveCurrentView();
