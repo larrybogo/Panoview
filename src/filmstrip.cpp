@@ -7,6 +7,7 @@
 #include <QHBoxLayout>
 #include <QImageReader>
 #include <QLabel>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
 #include <QResizeEvent>
@@ -33,8 +34,11 @@ ThumbnailButton::ThumbnailButton(const QString &path, int number, QWidget *paren
 {
     setFocusPolicy(Qt::NoFocus);
     setCursor(Qt::PointingHandCursor);
+    setMouseTracking(true);
     setToolTip(QFileInfo(path).fileName());
     setAccessibleName(QStringLiteral("Frame %1: %2").arg(number).arg(QFileInfo(path).fileName()));
+    setAccessibleDescription(
+        tr("Use the top-right X to remove this image from the filmstrip. The file stays on disk."));
     setFixedSize(sizeHint());
 }
 
@@ -57,6 +61,21 @@ void ThumbnailButton::setCurrent(bool current)
     update();
 }
 
+void ThumbnailButton::setRemovable(bool removable)
+{
+    if (m_removable == removable)
+        return;
+    m_removable = removable;
+    m_removeHover = false;
+    m_removePressed = false;
+    update();
+}
+
+QRect ThumbnailButton::removeRect() const
+{
+    return QRect(width() - 28, 4, 22, 22);
+}
+
 void ThumbnailButton::enterEvent(QEnterEvent *event)
 {
     m_hover = true;
@@ -67,8 +86,49 @@ void ThumbnailButton::enterEvent(QEnterEvent *event)
 void ThumbnailButton::leaveEvent(QEvent *event)
 {
     m_hover = false;
+    m_removeHover = false;
+    m_removePressed = false;
     update();
     QAbstractButton::leaveEvent(event);
+}
+
+void ThumbnailButton::mousePressEvent(QMouseEvent *event)
+{
+    if (event->button() == Qt::LeftButton
+        && removeRect().contains(event->position().toPoint())) {
+        m_removePressed = true;
+        update();
+        event->accept();
+        return;
+    }
+    m_removePressed = false;
+    QAbstractButton::mousePressEvent(event);
+}
+
+void ThumbnailButton::mouseReleaseEvent(QMouseEvent *event)
+{
+    if (m_removePressed) {
+        const bool inside = removeRect().contains(event->position().toPoint());
+        const bool remove = inside && m_removable;
+        m_removePressed = false;
+        update();
+        event->accept();
+        if (remove) {
+            emit removeRequested(m_path);
+        }
+        return;
+    }
+    QAbstractButton::mouseReleaseEvent(event);
+}
+
+void ThumbnailButton::mouseMoveEvent(QMouseEvent *event)
+{
+    const bool over = removeRect().contains(event->position().toPoint());
+    if (over != m_removeHover) {
+        m_removeHover = over;
+        update();
+    }
+    QAbstractButton::mouseMoveEvent(event);
 }
 
 void ThumbnailButton::paintEvent(QPaintEvent *)
@@ -124,6 +184,31 @@ void ThumbnailButton::paintEvent(QPaintEvent *)
     painter.setFont(badgeFont);
     painter.setPen(m_current ? QColor(QStringLiteral("#18210d")) : QColor(QStringLiteral("#edf0f1")));
     painter.drawText(badge, Qt::AlignCenter, QString::number(m_number));
+
+    const QRectF removeCircle = QRectF(removeRect()).adjusted(2.0, 2.0, -2.0, -2.0);
+    QColor removeBackground = m_removable ? QColor(17, 19, 21, 220)
+                                          : QColor(17, 19, 21, 120);
+    QColor removeInk = m_removable ? QColor(QStringLiteral("#edf0f1"))
+                                   : QColor(QStringLiteral("#838b92"));
+    if (m_removable && m_removeHover) {
+        removeBackground = QColor(QStringLiteral("#43494f"));
+        removeInk = QColor(QStringLiteral("#ffffff"));
+    } else if (m_removable && m_removePressed) {
+        removeBackground = QColor(QStringLiteral("#32373c"));
+    }
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(removeBackground);
+    painter.drawEllipse(removeCircle);
+    if (m_removable && m_removeHover) {
+        painter.setPen(QPen(QColor(QStringLiteral("#ffa197")), 1.0));
+        painter.setBrush(Qt::NoBrush);
+        painter.drawEllipse(removeCircle.adjusted(0.5, 0.5, -0.5, -0.5));
+    }
+    const QPointF center = removeCircle.center();
+    const qreal arm = 3.4;
+    painter.setPen(QPen(removeInk, 1.8, Qt::SolidLine, Qt::RoundCap));
+    painter.drawLine(center + QPointF(-arm, -arm), center + QPointF(arm, arm));
+    painter.drawLine(center + QPointF(-arm, arm), center + QPointF(arm, -arm));
 }
 
 FilmStrip::FilmStrip(QWidget *parent) : QWidget(parent)
@@ -219,6 +304,8 @@ ThumbnailButton *FilmStrip::addThumbnailButton(const QString &path, int number)
         setCurrent(path);
         emit thumbnailClicked(path);
     });
+    connect(button, &ThumbnailButton::removeRequested,
+            this, &FilmStrip::thumbnailRemoveRequested);
     m_layout->addWidget(button, 0, Qt::AlignVCenter);
     m_buttons.insert(path, button);
     return button;
@@ -258,6 +345,7 @@ void FilmStrip::setImages(const QStringList &paths, const QString &currentPath)
     for (int index = 0; index < m_paths.size(); ++index) {
         ThumbnailButton *button = addThumbnailButton(m_paths.at(index), index + 1);
         button->setCurrent(m_paths.at(index) == m_currentPath);
+        button->setRemovable(m_paths.size() > 1);
     }
 
     QTimer::singleShot(0, this, [this]() {

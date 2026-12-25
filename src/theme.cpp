@@ -201,6 +201,13 @@ QToolButton#iconButton {
 QToolButton#iconButton:hover { background-color: #32373c; }
 QToolButton#iconButton:pressed { background-color: #43494f; }
 QToolButton#iconButton:focus { border-color: #c3f36a; }
+QToolButton#closeButton {
+    background: transparent; color: #a0a8af; border: 1px solid transparent;
+    border-radius: 6px; padding: 5px;
+}
+QToolButton#closeButton:hover { background-color: #7a2a2a; }
+QToolButton#closeButton:pressed { background-color: #5a1f1f; }
+QToolButton#closeButton:focus { border-color: #c3f36a; }
 QToolButton#outlineButton {
     background: transparent; color: #edf0f1; border: 1px solid #43494f;
     border-radius: 6px; padding: 5px 12px; font-size: 13px; font-weight: 500;

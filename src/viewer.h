@@ -39,6 +39,7 @@ public:
     void previousImage();
     void nextImage();
     void setPlaylist(const QStringList &paths);
+    bool removeFromNavigation(const QString &path);
     QStringList playlist() const { return m_playlist; }
     QStringList navigationImages() const { return navigationList(); }
     QString currentImagePath() const { return m_imagePath; }

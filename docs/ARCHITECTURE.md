@@ -136,6 +136,13 @@ responds to wheel events, and uses `ensureWidgetVisible` to keep the current
 frame in view. Eagerly decoding every thumbnail was the dominant CPU and memory
 cost for folders containing hundreds of panoramas.
 
+Every thumbnail paints a remove X in its top-right corner. Removing an item emits
+to `MainWindow`, which calls `Viewer::removeFromNavigation()`. That materializes
+the current folder listing into an explicit playlist where necessary, removes the
+path, and makes previous/next skip it. The file is never modified. The last
+remaining item disables its X. A requested image is selected in the filmstrip as
+soon as loading starts.
+
 ## Interface and theme
 
 `Theme` centralises the palette, application stylesheet and icon tinting. The
@@ -145,7 +152,9 @@ runtime. The 54×26 capture emblem is the current PANO SOFTWARE family artwork
 PanoView wordmark (`assets/panoview.png`, `src/icons/mark.png`). The header uses a
 `TopBar` widget with an `ElidedLabel` title centred between the brand/menu group
 and the right-hand controls, and a resize rule that hides it when there is not
-enough space.
+enough space. In fullscreen the top bar also carries minimize, maximize/restore
+and close buttons; those are hidden in windowed mode because the native title
+bar provides them.
 
 `MainWindow` loads preferences with `QSettings` under the organisation
 `PANO SOFTWARE` and application `PanoView`. All user-visible controls are

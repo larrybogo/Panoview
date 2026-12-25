@@ -5,9 +5,9 @@ alongside Panostitch. It opens equirectangular panoramas at their native
 resolution and is built for inspecting stitched images for sharpness, alignment
 and problem areas.
 
-Current version: **1.1.0** — see [CHANGELOG.md](CHANGELOG.md).
+Current version: **1.1.1** — see [CHANGELOG.md](CHANGELOG.md).
 
-![PanoView 1.1.0](Screenshots/panoview-1.1.0.png)
+![PanoView 1.1.1](Screenshots/panoview-1.1.1.png)
 
 ## Features
 
@@ -38,7 +38,10 @@ Current version: **1.1.0** — see [CHANGELOG.md](CHANGELOG.md).
   the current PANO SOFTWARE family artwork.
 - **Filmstrip and fullscreen.** `F6` toggles the filmstrip. Fullscreen hides the
   top bar after a few seconds of idle mouse movement and restores it when the
-  mouse moves. `Esc` leaves fullscreen.
+  mouse moves. `Esc` leaves fullscreen. The fullscreen top bar carries its own
+  minimize, maximize/restore and close controls; windowed mode uses the native
+  title bar. Each thumbnail has a corner X that removes it from the current
+  carousel and navigation without deleting the file.
 - **Optional technical panel.** `Ctrl+I` shows or hides yaw, pitch, FOV, source
   and render resolution, texture layers, GPU limit, filtering, load time and the
   file path. The technical values are hidden by default.
@@ -76,7 +79,7 @@ To build the Debian package:
 ```sh
 cd build
 cpack -G DEB
-sudo apt install ./panoview-1.1.0-Linux.deb
+sudo apt install ./panoview-1.1.1-Linux.deb
 ```
 
 The package installs `/usr/bin/panoview`, the `/usr/bin/panoviewer` Panostitch
@@ -123,6 +126,7 @@ Panostitch projects is a Panostitch UI change.
 | Show / hide filmstrip | `F6` |
 | Advanced information | `Ctrl+I` |
 | Fullscreen | `F11`; `Esc` leaves fullscreen |
+| Remove from filmstrip | X on each thumbnail (file kept) |
 | Open panorama(s) | `Ctrl+O` |
 | Save default view | `Ctrl+S` |
 | Preferences | `Ctrl+,` |

@@ -72,6 +72,7 @@ private:
     void showAbout();
     void showShortcuts();
     void showUnsupportedFiles(const QStringList &paths);
+    void removeCarouselImage(const QString &path);
 
     void checkForUpdates();
     void startUpdateDownload(const UpdateInfo &info);
@@ -106,6 +107,10 @@ private:
     QToolButton *m_updateButton = nullptr;
     QToolButton *m_autoRotateButton = nullptr;
     QToolButton *m_fullscreenButton = nullptr;
+    QToolButton *m_minimizeButton = nullptr;
+    QToolButton *m_maximizeButton = nullptr;
+    QToolButton *m_closeButton = nullptr;
+    QWidget *m_windowControls = nullptr;
     QLabel *m_versionLabel = nullptr;
     QLabel *m_statusHint = nullptr;
     QStatusBar *m_statusBar = nullptr;

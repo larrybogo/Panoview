@@ -1094,6 +1094,26 @@ void Viewer::setPlaylist(const QStringList &paths)
     m_playlist.removeDuplicates();
 }
 
+bool Viewer::removeFromNavigation(const QString &path)
+{
+    const QString absolute = nativeAbsolutePath(path);
+    const QStringList images = navigationList();
+    if (images.size() <= 1 || !images.contains(absolute))
+        return false;
+
+    const QString base = !m_loadingPath.isEmpty() ? m_loadingPath : m_imagePath;
+    const int currentIndex = images.indexOf(base);
+    QStringList remaining = images;
+    remaining.removeAll(absolute);
+
+    setPlaylist(remaining);
+    if (base == absolute) {
+        const int target = qMin(qMax(currentIndex, 0), remaining.size() - 1);
+        loadImage(remaining.at(target));
+    }
+    return true;
+}
+
 QStringList Viewer::navigationList() const
 {
     if (!m_playlist.isEmpty())

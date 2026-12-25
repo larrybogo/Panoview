@@ -16,10 +16,13 @@
     <file>icons/info.png</file>
     <file>icons/keyboard.png</file>
     <file>icons/left.png</file>
+    <file>icons/maximize.png</file>
     <file>icons/mark.png</file>
+    <file>icons/minimize.png</file>
     <file>icons/pause.png</file>
     <file>icons/play.png</file>
     <file>icons/reset.png</file>
+    <file>icons/restore.png</file>
     <file>icons/right.png</file>
     <file>icons/save.png</file>
     <file>icons/sliders.png</file>

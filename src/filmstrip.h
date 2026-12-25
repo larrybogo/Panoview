@@ -15,6 +15,7 @@
 
 class QHBoxLayout;
 class QLabel;
+class QMouseEvent;
 class QScrollArea;
 class QTimer;
 class QWheelEvent;
@@ -23,6 +24,7 @@ class QWheelEvent;
 // (expensive) decode and downscale can happen off-thread without creating any
 // QPixmap there.
 class ThumbnailButton : public QAbstractButton {
+    Q_OBJECT
 public:
     ThumbnailButton(const QString &path, int number, QWidget *parent = nullptr);
 
@@ -30,21 +32,33 @@ public:
     int number() const { return m_number; }
     void setThumbnail(const QImage &image);
     void setCurrent(bool current);
+    void setRemovable(bool removable);
     bool isCurrent() const { return m_current; }
 
     QSize sizeHint() const override;
+
+signals:
+    void removeRequested(const QString &path);
 
 protected:
     void paintEvent(QPaintEvent *event) override;
     void enterEvent(QEnterEvent *event) override;
     void leaveEvent(QEvent *event) override;
+    void mousePressEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
+    void mouseMoveEvent(QMouseEvent *event) override;
 
 private:
+    QRect removeRect() const;
+
     QString m_path;
     int m_number = 0;
     QImage m_thumbnail;
     bool m_current = false;
     bool m_hover = false;
+    bool m_removable = true;
+    bool m_removeHover = false;
+    bool m_removePressed = false;
 };
 
 class FilmStrip : public QWidget {
@@ -65,6 +79,7 @@ public:
 
 signals:
     void thumbnailClicked(const QString &path);
+    void thumbnailRemoveRequested(const QString &path);
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

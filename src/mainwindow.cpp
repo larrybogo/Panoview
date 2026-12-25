@@ -558,6 +558,50 @@ void MainWindow::buildUi()
     m_versionLabel->setAttribute(Qt::WA_TransparentForMouseEvents, true);
     m_topBar->rightLayout()->addWidget(m_versionLabel, 0, Qt::AlignVCenter);
 
+    auto *windowControls = new QWidget(m_topBar);
+    m_windowControls = windowControls;
+    windowControls->setAttribute(Qt::WA_TranslucentBackground, true);
+    auto *windowLayout = new QHBoxLayout(windowControls);
+    windowLayout->setContentsMargins(0, 0, 0, 0);
+    windowLayout->setSpacing(4);
+
+    auto addWindowButton = [windowControls, windowLayout](const QString &iconName,
+                                                          const QString &objectName) {
+        auto *button = new QToolButton(windowControls);
+        button->setObjectName(objectName);
+        button->setIcon(Theme::icon(iconName));
+        button->setIconSize(QSize(16, 16));
+        button->setFixedSize(32, 32);
+        button->setFocusPolicy(Qt::NoFocus);
+        button->setCursor(Qt::PointingHandCursor);
+        windowLayout->addWidget(button, 0, Qt::AlignVCenter);
+        return button;
+    };
+
+    m_minimizeButton = addWindowButton(QStringLiteral("minimize"), QStringLiteral("iconButton"));
+    m_minimizeButton->setToolTip(tr("Minimize"));
+    m_minimizeButton->setAccessibleName(tr("Minimize window"));
+    connect(m_minimizeButton, &QToolButton::clicked, this, &QWidget::showMinimized);
+
+    m_maximizeButton = addWindowButton(QStringLiteral("maximize"), QStringLiteral("iconButton"));
+    m_maximizeButton->setToolTip(tr("Maximize"));
+    m_maximizeButton->setAccessibleName(tr("Maximize window"));
+    connect(m_maximizeButton, &QToolButton::clicked, this, [this]() {
+        if (isFullScreen())
+            toggleFullscreen();
+        else if (isMaximized())
+            showNormal();
+        else
+            showMaximized();
+    });
+
+    m_closeButton = addWindowButton(QStringLiteral("close"), QStringLiteral("closeButton"));
+    m_closeButton->setToolTip(tr("Close PanoView"));
+    m_closeButton->setAccessibleName(tr("Close PanoView"));
+    connect(m_closeButton, &QToolButton::clicked, this, [this]() { close(); });
+
+    m_topBar->rightLayout()->addWidget(windowControls, 0, Qt::AlignVCenter);
+
     m_topBar->setTitle(tr("No panorama"));
     m_topBar->raise();
 
@@ -772,6 +816,8 @@ void MainWindow::connectSignals()
             return;
         m_viewer->loadImage(path);
     });
+    connect(m_filmStrip, &FilmStrip::thumbnailRemoveRequested,
+            this, &MainWindow::removeCarouselImage);
 
     connect(m_updater, &UpdateChecker::checkFinished, this, &MainWindow::onUpdateCheckFinished);
     connect(m_updater, &UpdateChecker::downloadProgress, this, [this](qint64 received, qint64 total) {
@@ -1028,7 +1074,10 @@ void MainWindow::updateInfoPanel()
 void MainWindow::updateNavigation()
 {
     const QStringList images = m_viewer->navigationImages();
-    m_filmStrip->setImages(images, m_viewer->currentImagePath());
+    const QString current = m_viewer->isLoading() && !m_loadingPath.isEmpty()
+                                ? m_loadingPath
+                                : m_viewer->currentImagePath();
+    m_filmStrip->setImages(images, current);
     const bool multiple = images.size() > 1;
     m_prevButton->setVisible(multiple);
     m_nextButton->setVisible(multiple);
@@ -1067,6 +1116,16 @@ void MainWindow::updateFullscreenUi()
         m_fullscreenButton->setToolTip(fullscreen ? tr("Exit fullscreen (F11)")
                                                   : tr("Enter fullscreen (F11)"));
     }
+    if (m_maximizeButton) {
+        const bool restored = fullscreen || isMaximized();
+        m_maximizeButton->setIcon(Theme::icon(restored ? QStringLiteral("restore")
+                                                       : QStringLiteral("maximize")));
+        m_maximizeButton->setToolTip(restored ? tr("Restore") : tr("Maximize"));
+        m_maximizeButton->setAccessibleName(restored ? tr("Restore window")
+                                                      : tr("Maximize window"));
+    }
+    if (m_windowControls)
+        m_windowControls->setVisible(fullscreen);
 
     if (!changed)
         return;
@@ -1421,6 +1480,7 @@ void MainWindow::onImageLoadStarted(const QString &path)
 {
     m_loadingPath = path;
     setBaseStatus(tr("Loading %1…").arg(QFileInfo(path).fileName()));
+    updateNavigation();
     updateEmptyState();
 }
 
@@ -1450,6 +1510,18 @@ void MainWindow::onImageLoadFailed(const QString &path, const QString &message)
     QMessageBox::warning(this, tr("PanoView — Could not load image"),
                          tr("%1\n\n%2").arg(path, message));
     m_viewer->setFocus(Qt::OtherFocusReason);
+}
+
+void MainWindow::removeCarouselImage(const QString &path)
+{
+    if (!m_viewer)
+        return;
+    if (!m_viewer->removeFromNavigation(path)) {
+        notify(tr("At least one panorama must remain in the filmstrip."), 3000);
+        return;
+    }
+    updateNavigation();
+    notify(tr("Removed from filmstrip — file kept on disk."), 3000);
 }
 
 void MainWindow::onFilesDropped(const QStringList &supported, const QStringList &unsupported)

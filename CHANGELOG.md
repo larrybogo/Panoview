@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.1 — 2026-12-25
+
+- Added minimize, maximize/restore and close controls to the fullscreen top bar.
+  Windowed mode continues to use the native window title bar. Maximize/restore
+  exits fullscreen, and the close control closes PanoView.
+- Added a remove X to every filmstrip thumbnail. Removing an item takes it out of
+  the current carousel and previous/next navigation while keeping the image file
+  on disk. The last remaining item cannot be removed; removed items return when
+  the folder is reopened.
+- The filmstrip now selects a newly requested image while it is loading rather
+  than waiting for the decode and GPU upload to finish.
+
 ## 1.1.0 — 2026-12-25
 
 ### Viewing and image quality

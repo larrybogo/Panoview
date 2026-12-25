@@ -3,7 +3,7 @@
 #include <QString>
 
 #ifndef PANOVIEW_VERSION
-#define PANOVIEW_VERSION "1.1.0"
+#define PANOVIEW_VERSION "1.1.1"
 #endif
 
 inline QString panoViewVersion()
