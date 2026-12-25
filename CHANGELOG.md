@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.2 — 2026-12-25
+
+- New PanoView app/splash icon and dialog/empty-state mark using the new
+  landscape artwork.
+- New 54×26 topbar emblem with the PanoView room-tour artwork, replacing the
+  shared PANO SOFTWARE capture emblem.
+
 ## 1.1.1 — 2026-12-25
 
 - Added minimize, maximize/restore and close controls to the fullscreen top bar.

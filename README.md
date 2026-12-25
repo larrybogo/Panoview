@@ -5,9 +5,9 @@ alongside Panostitch. It opens equirectangular panoramas at their native
 resolution and is built for inspecting stitched images for sharpness, alignment
 and problem areas.
 
-Current version: **1.1.1** — see [CHANGELOG.md](CHANGELOG.md).
+Current version: **1.1.2** — see [CHANGELOG.md](CHANGELOG.md).
 
-![PanoView 1.1.1](Screenshots/panoview-1.1.1.png)
+![PanoView 1.1.2](Screenshots/panoview-1.1.2.png)
 
 ## Features
 
@@ -34,8 +34,8 @@ Current version: **1.1.1** — see [CHANGELOG.md](CHANGELOG.md).
 - **Modern interface.** The charcoal/lime palette, typography, iconography and
   54px top bar follow Panostitch 1.0.100.26. The filmstrip has numbered,
   visibility-driven async thumbnails and horizontal scrolling. Interface chrome
-  scales with the window. The app icon and the 54×26 topbar capture emblem use
-  the current PANO SOFTWARE family artwork.
+  scales with the window. The app icon and the 54×26 topbar emblem use
+  PanoView's own landscape and room-tour artwork.
 - **Filmstrip and fullscreen.** `F6` toggles the filmstrip. Fullscreen hides the
   top bar after a few seconds of idle mouse movement and restores it when the
   mouse moves. `Esc` leaves fullscreen. The fullscreen top bar carries its own
@@ -79,7 +79,7 @@ To build the Debian package:
 ```sh
 cd build
 cpack -G DEB
-sudo apt install ./panoview-1.1.1-Linux.deb
+sudo apt install ./panoview-1.1.2-Linux.deb
 ```
 
 The package installs `/usr/bin/panoview`, the `/usr/bin/panoviewer` Panostitch
@@ -168,7 +168,7 @@ available and offers to open the release page. See
 | `src/updater.*` | GitHub release check, download and package install |
 | `src/viewstate.h` | Yaw/pitch/FOV sidecar persistence |
 | `src/version.h` | Version fallback |
-| `src/icons/` | Panostitch UI icons plus the current capture emblem |
+| `src/icons/` | Panostitch UI icons plus the PanoView topbar emblem |
 | `assets/panoview.png` | PanoView application icon |
 | `packaging/panoviewer` | Panostitch-compatible `panoviewer` command wrapper |
 | `docs/` | Architecture and release notes |

@@ -1,7 +1,7 @@
 PANOVIEW - PROFESSIONAL 360 PANORAMA VIEWER
 ============================================
 
-Version: 1.1.1
+Version: 1.1.2
 Platform: Linux (Debian and compatible)
 Dependencies: Qt6 (Core, Gui, Widgets, OpenGL, OpenGLWidgets, Concurrent,
               Network), OpenGL 3.3, CMake and a C++17 compiler to build.
@@ -26,7 +26,7 @@ BUILD FROM SOURCE
 4. Optional Debian package:
 
    cd build && cpack -G DEB
-   sudo apt install ./panoview-1.1.1-Linux.deb
+   sudo apt install ./panoview-1.1.2-Linux.deb
 
 The package installs:
 
