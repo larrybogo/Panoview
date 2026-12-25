@@ -233,6 +233,7 @@ public:
         m_render = addRow(tr("Render"));
         m_texture = addRow(tr("Texture"));
         m_gpu = addRow(tr("GPU limit"));
+        m_budget = addRow(tr("Budget"));
         m_filter = addRow(tr("Filtering"));
         m_load = addRow(tr("Load time"));
         m_renderer = addRow(tr("Renderer"));
@@ -267,6 +268,10 @@ public:
         m_gpu->setText(QStringLiteral("%1 px · %2× anisotropy")
                            .arg(viewer->maxTextureSize())
                            .arg(viewer->anisotropy(), 0, 'f', 1));
+        m_budget->setText(QStringLiteral("%1 MB")
+                              .arg(viewer->textureBudgetBytes() / (1024.0 * 1024.0), 0, 'f', 0));
+        m_budget->setToolTip(tr("Texture budget source: %1 (override with PANOVIEW_TEXTURE_BUDGET_MB)")
+                                 .arg(viewer->textureBudgetSource()));
         m_filter->setText(viewer->anisotropy() > 1.0f ? tr("Mipmapped + anisotropic") : tr("Mipmapped"));
         m_load->setText(viewer->lastLoadTimeMs() > 0
                             ? QStringLiteral("%1 ms").arg(viewer->lastLoadTimeMs())
@@ -296,6 +301,7 @@ private:
     QLabel *m_render = nullptr;
     QLabel *m_texture = nullptr;
     QLabel *m_gpu = nullptr;
+    QLabel *m_budget = nullptr;
     QLabel *m_filter = nullptr;
     QLabel *m_load = nullptr;
     QLabel *m_renderer = nullptr;

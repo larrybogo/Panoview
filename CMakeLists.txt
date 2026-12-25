@@ -47,6 +47,10 @@ set_target_properties(panoview PROPERTIES
 # hard-coded the author's /home/des/panoview-1.0.0 tree and /opt/panoview,
 # which is why a .deb built elsewhere shipped without its samples or logo.
 install(TARGETS panoview RUNTIME DESTINATION bin)
+# Panostitch 1.0.100.26 detects external 360-degree viewers by the historical
+# command name "panoviewer". A thin wrapper keeps that integration working
+# without changing the installed viewer name.
+install(PROGRAMS "${CMAKE_SOURCE_DIR}/packaging/panoviewer" DESTINATION bin)
 install(DIRECTORY "${CMAKE_SOURCE_DIR}/Sample 360  panos/"
         DESTINATION "share/panoview/Sample 360 panos"
         USE_SOURCE_PERMISSIONS)

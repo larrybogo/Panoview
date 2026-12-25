@@ -1,0 +1,5 @@
+#!/bin/sh
+# Panostitch 1.0.100.26's external 360-degree viewer list looks for the
+# historical "panoviewer" command name. Keep that entry point as a thin exec
+# wrapper so an installed PanoView is detected and launched from Panostitch.
+exec panoview "$@"

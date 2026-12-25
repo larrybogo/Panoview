@@ -41,6 +41,12 @@
 #ifndef GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT
 #define GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT 0x84FF
 #endif
+#ifndef GL_TEXTURE_FREE_MEMORY_ATI
+#define GL_TEXTURE_FREE_MEMORY_ATI 0x87FC
+#endif
+#ifndef GL_GPU_MEMORY_INFO_CURRENT_AVAILABLE_VIDMEM_NVX
+#define GL_GPU_MEMORY_INFO_CURRENT_AVAILABLE_VIDMEM_NVX 0x9049
+#endif
 
 namespace {
 constexpr double kBaseRadiansPerPixel = 0.005;
@@ -546,6 +552,11 @@ void Viewer::initializeGL()
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTexture);
     m_maxTextureSize = maxTexture > 0 ? int(maxTexture) : 4096;
 
+    const GLubyte *renderer = glGetString(GL_RENDERER);
+    const GLubyte *glVersion = glGetString(GL_VERSION);
+    m_renderer = renderer ? QString::fromLatin1(reinterpret_cast<const char *>(renderer)) : QString();
+    m_glVersion = glVersion ? QString::fromLatin1(reinterpret_cast<const char *>(glVersion)) : QString();
+
     m_textureBudgetBytes = textureBudgetForContext();
 
     m_anisotropy = 1.0f;
@@ -557,14 +568,11 @@ void Viewer::initializeGL()
             m_anisotropy = qMin(8.0f, maxAnisotropy);
     }
 
-    const GLubyte *renderer = glGetString(GL_RENDERER);
-    const GLubyte *glVersion = glGetString(GL_VERSION);
-    m_renderer = renderer ? QString::fromLatin1(reinterpret_cast<const char *>(renderer)) : QString();
-    m_glVersion = glVersion ? QString::fromLatin1(reinterpret_cast<const char *>(glVersion)) : QString();
     qDebug().noquote() << "PanoView: OpenGL" << m_glVersion << "on" << m_renderer
                        << "max texture" << m_maxTextureSize
                        << "anisotropy" << m_anisotropy
-                       << "texture budget" << (m_textureBudgetBytes / (1024 * 1024)) << "MB";
+                       << "texture budget" << (m_textureBudgetBytes / (1024 * 1024)) << "MB"
+                       << "(" << m_textureBudgetSource << ")";
 
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
@@ -1249,14 +1257,57 @@ void Viewer::animationTick()
     updateAnimationTimer();
 }
 
-qint64 Viewer::textureBudgetForContext() const
+qint64 Viewer::textureBudgetForContext()
 {
-    qint64 budget = 2LL * 1024 * 1024 * 1024; // 2 GiB default
+    constexpr qint64 kMiB = 1024LL * 1024LL;
+    qint64 budget = 2048LL * kMiB; // 2 GiB default
+    QString source = tr("default");
+
     bool ok = false;
     const int requestedMb = qEnvironmentVariableIntValue("PANOVIEW_TEXTURE_BUDGET_MB", &ok);
-    if (ok && requestedMb > 0)
-        budget = qint64(requestedMb) * 1024 * 1024;
-    return qBound<qint64>(128LL * 1024 * 1024, budget, 16LL * 1024 * 1024 * 1024);
+    if (ok && requestedMb > 0) {
+        m_textureBudgetSource = tr("environment");
+        return qBound<qint64>(128LL * kMiB, qint64(requestedMb) * kMiB, 16LL * 1024LL * kMiB);
+    }
+
+    // Software rasterisers report fictitious "free VRAM" figures (often a
+    // small scratch allocation plus system memory), so use the predictable
+    // default there. Hardware drivers that expose their free texture memory
+    // let us avoid starting an upload that is guaranteed to fail.
+    const QString renderer = m_renderer.toLower();
+    const bool software = renderer.contains(QStringLiteral("llvmpipe"))
+                          || renderer.contains(QStringLiteral("softpipe"))
+                          || renderer.contains(QStringLiteral("swrast"))
+                          || renderer.contains(QStringLiteral("swiftshader"))
+                          || renderer.contains(QStringLiteral("software rasterizer"));
+    if (software) {
+        source = tr("software default");
+    } else if (context()) {
+        qint64 detectedBytes = 0;
+        QString detectedSource;
+        if (context()->hasExtension(QByteArrayLiteral("GL_NVX_gpu_memory_info"))) {
+            GLint availableKb = 0;
+            glGetIntegerv(GL_GPU_MEMORY_INFO_CURRENT_AVAILABLE_VIDMEM_NVX, &availableKb);
+            if (availableKb > 0) {
+                detectedBytes = qint64(availableKb) * 1024LL;
+                detectedSource = QStringLiteral("NVX");
+            }
+        } else if (context()->hasExtension(QByteArrayLiteral("GL_ATI_meminfo"))) {
+            GLint info[4] = { 0, 0, 0, 0 };
+            glGetIntegerv(GL_TEXTURE_FREE_MEMORY_ATI, info);
+            if (info[0] > 0) {
+                detectedBytes = qint64(info[0]) * 1024LL;
+                detectedSource = QStringLiteral("ATI");
+            }
+        }
+        if (detectedBytes > 0) {
+            budget = detectedBytes / 2;
+            source = tr("%1 VRAM").arg(detectedSource);
+        }
+    }
+
+    m_textureBudgetSource = source;
+    return qBound<qint64>(128LL * kMiB, budget, 4096LL * kMiB);
 }
 
 void Viewer::dragEnterEvent(QDragEnterEvent *e)

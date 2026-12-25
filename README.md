@@ -16,8 +16,9 @@ Current version: **1.1.0** — see [CHANGELOG.md](CHANGELOG.md).
   uploads it as a padded 2D texture array of tiles instead of resizing the source.
 - **Professional texture quality.** Mipmaps, anisotropic filtering and
   seam-corrected texture derivatives keep the image sharp while zooming and
-  across the 360° wrap. GPU memory is queried and enforced through a texture
-  budget; a failed allocation retries at a lower resolution instead of crashing.
+  across the 360° wrap. GPU memory limits are queried (NVIDIA/AMD when the
+  driver reports them) and a texture budget is enforced; a failed allocation
+  retries at a lower resolution instead of crashing.
 - **Responsive loading.** Image decoding and scaling run on a worker thread.
   Tile preparation and GPU uploads are released in small steps so the interface
   stays responsive while a large panorama is opening.
@@ -46,7 +47,8 @@ Current version: **1.1.0** — see [CHANGELOG.md](CHANGELOG.md).
 - **Drag and drop.** Drop one or many images to open them; the drop target is
   shown immediately.
 - **PanoStitch ready.** PanoView accepts one or more panorama paths on the
-  command line and opens the first immediately.
+  command line and opens the first immediately. The package also provides the
+  compatibility entry point Panostitch 1.0.100.26 looks for as `panoviewer`.
 
 ## Supported formats
 
@@ -76,9 +78,9 @@ cpack -G DEB
 sudo apt install ./panoview-1.1.0-Linux.deb
 ```
 
-The package installs `/usr/bin/panoview`, the desktop entry, the application
-icon, documentation and the sample panoramas under
-`/usr/share/panoview/Sample 360 panos`.
+The package installs `/usr/bin/panoview`, the `/usr/bin/panoviewer` Panostitch
+compatibility entry point, the desktop entry, the application icon,
+documentation and the sample panoramas under `/usr/share/panoview/Sample 360 panos`.
 
 ## Usage
 
@@ -102,9 +104,11 @@ panoview /path/to/finished-panorama.jpg
 panoview --windowed /path/to/finished-panorama.jpg
 ```
 
-PanoStitch should locate `panoview` on `PATH` (normally `/usr/bin/panoview`).
-PanoView remains fully usable as a standalone application. The PanoStitch-side
-Preview Panorama action is a separate change in the Panostitch repository.
+PanoStitch 1.0.100.26 detects external 360° viewers by command name; the
+installed `panoviewer` wrapper makes it offer (and launch) PanoView. Choose
+**Panoviewer** in PanoStitch's 360° viewer control to use it. PanoView remains
+fully usable as a standalone application; making it the built-in default for new
+Panostitch projects is a Panostitch UI change.
 
 ## Controls
 
@@ -161,6 +165,7 @@ available and offers to open the release page. See
 | `src/version.h` | Version fallback |
 | `src/icons/` | Family-style icons rendered from the Panostitch icon set |
 | `assets/panoview.png` | PanoView application icon |
+| `packaging/panoviewer` | Panostitch-compatible `panoviewer` command wrapper |
 | `docs/` | Architecture and release notes |
 | `Sample 360  panos/` | Bundled sample panoramas |
 
@@ -169,8 +174,10 @@ available and offers to open the release page. See
 - Image decoding happens off the GUI thread with `QImage`; the filmstrip draws
   `QImage` directly and creates no `QPixmap` in a worker.
 - `PANOVIEW_TEXTURE_BUDGET_MB` overrides the default 2048 MiB texture budget.
-  Oversized sources are decoded at a reduced size only when the budget requires
-  it.
+  On hardware drivers that expose NVIDIA/AMD free-memory information the
+  automatic budget is half of the reported free VRAM (capped at 4096 MiB);
+  software rasterisers keep the stable default. Oversized sources are decoded
+  at a reduced size only when the budget requires it.
 - `PANOVIEW_UPDATE_URL` and `PANOVIEW_UPDATE_REPO` can point the update checker at
   a local test server or another repository.
 - `PANOVIEW_ASSETS` adds an asset search root.

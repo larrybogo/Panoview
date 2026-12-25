@@ -11,6 +11,10 @@
 - Added a texture budget (`PANOVIEW_TEXTURE_BUDGET_MB`, default 2048 MiB). Only
   sources that do not fit the budget are decoded at a reduced size; a failed GPU
   allocation retries at a lower resolution rather than crashing.
+- Made the texture budget VRAM-aware on hardware drivers: half of the reported
+  free NVIDIA/AMD video memory (capped at 4096 MiB), while software rasterisers
+  keep the stable 2048 MiB default. The active budget is shown in the advanced
+  information panel.
 - Added mipmapping, anisotropic filtering (up to 8×) and corrected texture
   derivatives across the 360° seam.
 - Moved decoding and scaling to a worker thread with cancellation. GPU uploads
@@ -56,6 +60,8 @@
   The filmstrip follows the open folder or the explicit multi-file list.
 - Added clear feedback for unsupported files, corrupt images and GPU memory
   limits.
+- Added a `/usr/bin/panoviewer` compatibility wrapper so Panostitch 1.0.100.26
+  automatically detects and can launch PanoView as an external 360° viewer.
 
 ### Updates
 

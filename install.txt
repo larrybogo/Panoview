@@ -31,6 +31,7 @@ BUILD FROM SOURCE
 The package installs:
 
    /usr/bin/panoview
+   /usr/bin/panoviewer        (Panostitch external-viewer compatibility name)
    /usr/share/panoview/panoview.png
    /usr/share/panoview/Sample 360 panos/
    /usr/share/icons/hicolor/512x512/apps/panoview.png
@@ -55,6 +56,9 @@ PanoStitch, pass the finished panorama path:
    panoview --windowed /path/to/finished-panorama.jpg
 
 PanoView is also usable as a standalone application.
+Panostitch 1.0.100.26 detects external 360 viewers by command name, so the
+installed panoviewer wrapper lets it offer and launch PanoView. Choose
+"Panoviewer" in Panostitch's 360 viewer setting.
 
 USAGE FEATURES
 --------------

@@ -44,6 +44,18 @@ and scaling with `QImageReader` and `QImage`:
    dimensions are reduced and the image is decoded smaller. Only the resolution
    needed for the budget is discarded.
 
+The budget is resolved once in `initializeGL()`:
+
+- `PANOVIEW_TEXTURE_BUDGET_MB` overrides everything (clamped to 128 MiB–16 GiB).
+- Otherwise, on a hardware renderer that exposes `GL_NVX_gpu_memory_info`, half
+  the currently available video memory is used; with `GL_ATI_meminfo`, half the
+  reported free texture memory is used. Hardware budgets are capped at 4096 MiB.
+- Software rasterisers (for example `llvmpipe`) keep the stable 2048 MiB default
+  because their memory figures describe scratch allocations rather than VRAM.
+- If no limit is reported, the default is 2048 MiB.
+
+The advanced information panel shows the active budget.
+
 `Viewer::beginUpload()` allocates a `GL_TEXTURE_2D_ARRAY`. The upload is then
 performed incrementally by `uploadNextLayer()` on a zero-interval timer: each
 event-loop turn builds one padded tile in a reusable `QByteArray` and calls
@@ -164,10 +176,13 @@ PanoView is the family's standalone viewer. The command-line contract is stable:
 panoview [--windowed|--fullscreen] /path/to/finished-panorama.jpg
 ```
 
-The installed package places the executable at `/usr/bin/panoview` and registers
-the desktop entry for common image MIME types. PanoStitch should find
-`panoview` on `PATH` and spawn it with the stitched image path. PanoView does not
-link PanoStitch code; the only shared code is the visual language and icon set.
+The installed package places the executable at `/usr/bin/panoview`, registers the
+desktop entry for common image MIME types, and installs `/usr/bin/panoviewer` as
+a thin `exec panoview "$@"` wrapper. Panostitch 1.0.100.26 discovers external
+360° viewers by command name and already includes `panoviewer`, so it can locate
+and launch the installed PanoView without a Panostitch code change. Selecting
+**Panoviewer** in Panostitch's 360° viewer control uses it. PanoView does not link
+PanoStitch code; the only shared code is the visual language and icon set.
 
 ## Known limits and future work
 
@@ -178,5 +193,7 @@ link PanoStitch code; the only shared code is the visual language and icon set.
   selected texture budget. The budget can be lowered with
   `PANOVIEW_TEXTURE_BUDGET_MB`.
 - The update installer requires a working `pkexec`/polkit agent and `apt`.
-- The Panostitch-side "Preview Panorama" action is outside this repository; the
-  viewer side of the contract is implemented here.
+- Panostitch 1.0.100.26 can discover and launch PanoView through the
+  `panoviewer` wrapper. Making it the default external 360° viewer for new
+  Panostitch projects is a Panostitch UI/default-setting change outside this
+  repository.

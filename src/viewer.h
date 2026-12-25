@@ -67,6 +67,8 @@ public:
     int maxTextureSize() const { return m_maxTextureSize; }
     int textureLayers() const { return m_texture.layout.layers; }
     qint64 textureBytes() const { return m_texture.layout.textureBytes; }
+    qint64 textureBudgetBytes() const { return m_textureBudgetBytes; }
+    QString textureBudgetSource() const { return m_textureBudgetSource; }
     float anisotropy() const { return m_anisotropy; }
     QString rendererString() const { return m_renderer; }
     QString glVersionString() const { return m_glVersion; }
@@ -136,7 +138,7 @@ private:
     void startInertia();
     void cancelResetAnimation();
     qint64 nowMs() const { return m_clock.elapsed(); }
-    qint64 textureBudgetForContext() const;
+    qint64 textureBudgetForContext();
 
     QOpenGLShaderProgram *m_program = nullptr;
     GLuint m_vao = 0;
@@ -175,6 +177,7 @@ private:
     qint64 m_lastDecodeMs = 0;
     int m_maxTextureSize = 4096;
     qint64 m_textureBudgetBytes = 2LL * 1024 * 1024 * 1024;
+    QString m_textureBudgetSource;
     float m_anisotropy = 1.0f;
     QString m_renderer;
     QString m_glVersion;
