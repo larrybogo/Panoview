@@ -8,5 +8,6 @@ Icon=panoview
 Terminal=false
 Categories=Graphics;2DGraphics;Viewer;
 MimeType=image/jpeg;image/png;image/tiff;image/webp;image/bmp;
+Keywords=panorama;360;photo;viewer;equirectangular;
 StartupNotify=true
-StartupWMClass=panoview
+StartupWMClass=PanoView

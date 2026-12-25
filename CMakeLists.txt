@@ -6,9 +6,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-# The viewer itself uses Qt6 + OpenGL only.  The old OpenCV dependency was
-# used solely by an unwired inpainter stub and made a clean build fail on
-# machines without libopencv-dev.
+# The viewer uses Qt6 (including the Network module for update checks) and
+# OpenGL only. No OpenCV or Python runtime is required.
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets OpenGL OpenGLWidgets Concurrent Network)
 
 add_executable(panoview
@@ -57,14 +56,23 @@ install(FILES "${CMAKE_SOURCE_DIR}/assets/panoview.png"
         DESTINATION "share/icons/hicolor/512x512/apps" RENAME "panoview.png")
 install(FILES "${CMAKE_SOURCE_DIR}/panoview.desktop"
         DESTINATION "share/applications")
-install(FILES "${CMAKE_SOURCE_DIR}/LICENSE"
+install(FILES
+        "${CMAKE_SOURCE_DIR}/README.md"
+        "${CMAKE_SOURCE_DIR}/CHANGELOG.md"
+        "${CMAKE_SOURCE_DIR}/LICENSE"
+        DESTINATION "share/doc/panoview")
+install(FILES
+        "${CMAKE_SOURCE_DIR}/docs/ARCHITECTURE.md"
+        "${CMAKE_SOURCE_DIR}/docs/RELEASING.md"
         DESTINATION "share/doc/panoview")
 
 set(CPACK_PACKAGE_NAME "panoview")
 set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "360 panorama viewer")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "PanoView - professional 360 degree panorama viewer")
+set(CPACK_PACKAGE_VENDOR "PANO SOFTWARE")
 set(CPACK_PACKAGE_CONTACT "Larry Bogo")
 set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Larry Bogo")
+set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "https://github.com/larrybogo/Panoview")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "amd64")
 set(CPACK_DEBIAN_PACKAGE_SECTION "graphics")

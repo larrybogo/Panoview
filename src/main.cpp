@@ -6,7 +6,6 @@
 #include <QFontDatabase>
 #include <QIcon>
 #include <QImageReader>
-#include <QMessageBox>
 #include <QPixmap>
 #include <QSplashScreen>
 #include <QStyleFactory>
@@ -60,15 +59,6 @@ int main(int argc, char *argv[])
     app.setApplicationVersion(panoViewVersion());
     app.setDesktopFileName(QStringLiteral("panoview"));
 
-    if (QStyle *style = QStyleFactory::create(QStringLiteral("Fusion")))
-        app.setStyle(style);
-    app.setPalette(Theme::palette());
-    app.setStyleSheet(Theme::styleSheet());
-
-    QFont font = QFontDatabase::systemFont(QFontDatabase::GeneralFont);
-    font.setPointSizeF(10.0);
-    app.setFont(font);
-
     const QString iconPath = findAsset({QStringLiteral("panoview.png"),
                                         QStringLiteral("assets/panoview.png")});
     QIcon icon(iconPath);
@@ -116,8 +106,35 @@ int main(int argc, char *argv[])
         fullscreenOverride = 0;
 
     const QStringList explicitFiles = parser.positionalArguments();
-    QStringList files = explicitFiles;
+    const bool showSplash = explicitFiles.isEmpty() && !parser.isSet(noSplashOption);
 
+    // Show the splash before the heavier style/font setup and keep the main
+    // window hidden until it closes, so the fullscreen window cannot cover it.
+    std::unique_ptr<QSplashScreen> splash;
+    if (showSplash) {
+        QPixmap splashPixmap(iconPath);
+        if (splashPixmap.isNull())
+            splashPixmap = QPixmap(QStringLiteral(":/icons/mark.png"));
+        if (!splashPixmap.isNull()) {
+            splashPixmap = splashPixmap.scaled(256, 256, Qt::KeepAspectRatio,
+                                               Qt::SmoothTransformation);
+            splash = std::make_unique<QSplashScreen>(
+                splashPixmap, Qt::WindowStaysOnTopHint | Qt::FramelessWindowHint);
+            splash->show();
+            QApplication::processEvents();
+        }
+    }
+
+    if (QStyle *style = QStyleFactory::create(QStringLiteral("Fusion")))
+        app.setStyle(style);
+    app.setPalette(Theme::palette());
+    app.setStyleSheet(Theme::styleSheet());
+
+    QFont font = QFontDatabase::systemFont(QFontDatabase::GeneralFont);
+    font.setPointSizeF(10.0);
+    app.setFont(font);
+
+    QStringList files = explicitFiles;
     if (files.isEmpty()) {
         const QString sampleDirectory = findAsset(
             {QStringLiteral("Sample 360 panos"), QStringLiteral("Sample 360  panos")});
@@ -126,34 +143,29 @@ int main(int argc, char *argv[])
             const QFileInfoList samples = directory.entryInfoList(
                 {QStringLiteral("*.jpg"), QStringLiteral("*.jpeg"), QStringLiteral("*.png")},
                 QDir::Files, QDir::Name);
-            for (const QFileInfo &sample : samples) {
-                if (sample.fileName().startsWith(QStringLiteral("Panoview logo")))
-                    continue;
-                files << sample.absoluteFilePath();
-                break;
-            }
-        }
-    }
-
-    const bool showSplash = explicitFiles.isEmpty() && !parser.isSet(noSplashOption);
-    std::unique_ptr<QSplashScreen> splash;
-    if (showSplash) {
-        QPixmap splashPixmap(iconPath);
-        if (!splashPixmap.isNull()) {
-            splashPixmap = splashPixmap.scaled(256, 256, Qt::KeepAspectRatio,
-                                               Qt::SmoothTransformation);
-            splash = std::make_unique<QSplashScreen>(
-                splashPixmap, Qt::WindowStaysOnTopHint | Qt::FramelessWindowHint);
-            splash->show();
-            QApplication::processEvents();
-            QTimer::singleShot(900, splash.get(), &QWidget::close);
+            if (!samples.isEmpty())
+                files << samples.first().absoluteFilePath();
         }
     }
 
     MainWindow window;
-    window.showWithFiles(files, fullscreenOverride);
-    window.raise();
-    window.activateWindow();
+    const auto presentWindow = [&window, &files, fullscreenOverride]() {
+        window.showWithFiles(files, fullscreenOverride);
+        window.raise();
+        window.activateWindow();
+    };
+
+    if (splash) {
+        QTimer::singleShot(900, &app, [&splash, &presentWindow]() {
+            if (splash) {
+                splash->close();
+                splash.reset();
+            }
+            presentWindow();
+        });
+    } else {
+        presentWindow();
+    }
 
     return app.exec();
 }

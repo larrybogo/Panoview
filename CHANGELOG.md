@@ -1,0 +1,95 @@
+# Changelog
+
+## 1.1.0 — 2026-12-25
+
+### Viewing and image quality
+
+- Removed the fixed 4096-pixel image restriction.
+- Query the GPU's maximum texture size and keep native resolution even when a
+  panorama is wider or taller than that limit, using a padded 2D texture array
+  of tiles. Tiles overlap by an 8-pixel gutter so filtering has no visible seam.
+- Added a texture budget (`PANOVIEW_TEXTURE_BUDGET_MB`, default 2048 MiB). Only
+  sources that do not fit the budget are decoded at a reduced size; a failed GPU
+  allocation retries at a lower resolution rather than crashing.
+- Added mipmapping, anisotropic filtering (up to 8×) and corrected texture
+  derivatives across the 360° seam.
+- Moved decoding and scaling to a worker thread with cancellation. GPU uploads
+  happen in small tile-by-tile steps so the interface stays responsive while a
+  large image opens.
+- Release superseded textures, clean up OpenGL objects on shutdown, and keep the
+  previous panorama visible while the next one is being prepared where memory
+  allows.
+- Improved error messages for missing, unsupported and corrupted images.
+
+### Navigation
+
+- Fixed mouse dragging so it stops immediately when the button is released,
+  including when the release is lost through focus changes or the window manager.
+- Added double-click reset to the saved default view.
+- Added configurable mouse sensitivity and optional inertial panning.
+- Zooming is animated with a smoothly interpolated field of view, and the
+  movement scale follows the current field of view.
+- Added smooth automatic rotation with speed control. Manual navigation
+  temporarily suppresses it; the user can choose whether it resumes.
+- Saved viewing positions now clamp and validate yaw, pitch and field of view,
+  report write failures, and are written atomically.
+
+### Interface
+
+- Adopted the Panostitch 1.0.100.26 visual language: `#111315` canvas,
+  `#191c1f` bars, lime `#c3f36a` accent, Segoe UI/system typography, 6px controls
+  and the shared icon set.
+- Rebuilt the interface with a 54px top bar (brand, File/View/Help menus,
+  centred filename, version, Update, auto-rotation and fullscreen controls), a
+  numbered filmstrip with asynchronous thumbnails and horizontal scrolling, and
+  a 30px status bar.
+- Added an empty state, a drag-and-drop overlay and an optional advanced
+  information panel. Yaw, pitch and FOV are no longer shown in the status bar by
+  default.
+- Added a preferences dialog for mouse sensitivity, inertia, auto-rotation
+  speed/resume, fullscreen startup and filmstrip visibility.
+- Added a new family-consistent PanoView icon.
+- Fullscreen hides the top bar after a few seconds of mouse inactivity and
+  restores it on movement. Exiting and re-entering fullscreen preserves the
+  viewing position.
+- Added multi-file opening from the file dialog, command line and drag and drop.
+  The filmstrip follows the open folder or the explicit multi-file list.
+- Added clear feedback for unsupported files, corrupt images and GPU memory
+  limits.
+
+### Updates
+
+- Added a version label and Update button to the top bar, plus
+  `Help → Check for Updates…`.
+- The update checker compares the running version with the highest-version
+  `panoview_*.deb` or `panoview-*.deb` asset in the latest GitHub Release,
+  downloads it to the application cache and offers to install it with
+  `pkexec apt install --reinstall --allow-downgrades`.
+- Errors are reported clearly, including when no public release is available.
+
+### Maintenance
+
+- Removed the PanoStitch-only experimental files that were left in the viewer
+  source (`editmode.h`, `inpainter.*`, `inpaint_tripod.py`, their Python
+  requirements) and the obsolete backup/debug files. They remain in Git history
+  and belong in the Panostitch repository, not PanoView.
+- Removed the old logo/icon assets replaced by the family-consistent icon.
+- Reworked the CMake build for Qt6 + OpenGL + Qt Network only.
+- Updated the desktop entry, packaging and documentation.
+
+## 1.0.3
+
+- Shortened the splash screen to one second.
+
+## 1.0.2
+
+- Fixed width-dependent texture warping and made splash closing reliable.
+
+## 1.0.1
+
+- Fixed the build, packaging and viewer reliability (Qt6-only build, portable
+  install paths, sample/icon installation, splash and window controls).
+
+## 1.0.0
+
+- Initial Panoview release.

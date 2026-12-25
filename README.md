@@ -1,88 +1,183 @@
-# Panoview - 360 Degree Panorama Viewer
+# PanoView — Professional 360° Panorama Viewer
 
-A lightweight, open-source 360-degree panorama viewer built with Qt6 and OpenGL. View equirectangular images with smooth mouse controls, keyboard shortcuts, and a clean interface.
+PanoView is the dedicated 360° panorama viewer in the **PANO SOFTWARE** family,
+alongside Panostitch. It opens equirectangular panoramas at their native
+resolution and is built for inspecting stitched images for sharpness, alignment
+and problem areas.
 
-## Key Features
+Current version: **1.1.0** — see [CHANGELOG.md](CHANGELOG.md).
 
-- **Full-Screen 360° Viewing**: View panoramic images with smooth mouse drag controls
-- **Intuitive Navigation**:
-  - Left/Right arrow keys: pan horizontally
-  - Up/Down arrow keys: tilt vertically
-  - Mouse wheel: zoom in/out
-  - WASD keys: fine-tune view
-- **Image Management**:
-  - Open equirectangular images via File menu or drag-and-drop
-  - Navigate between images in a folder
-  - Save your current viewing position as default view
-- **Minimalist Interface**: No distracting UI elements - just the panorama
-- **Cross-Platform**: Works on Linux (Debian-based systems)
+![PanoView 1.1.0](Screenshots/panoview-1.1.0.png)
 
-## Installation
+## Features
 
-### From Source
+- **Full-resolution rendering.** Images are no longer capped at 4096 pixels.
+  PanoView queries the GPU's maximum texture size and, when a panorama is larger,
+  uploads it as a padded 2D texture array of tiles instead of resizing the source.
+- **Professional texture quality.** Mipmaps, anisotropic filtering and
+  seam-corrected texture derivatives keep the image sharp while zooming and
+  across the 360° wrap. GPU memory is queried and enforced through a texture
+  budget; a failed allocation retries at a lower resolution instead of crashing.
+- **Responsive loading.** Image decoding and scaling run on a worker thread.
+  Tile preparation and GPU uploads are released in small steps so the interface
+  stays responsive while a large panorama is opening.
+- **Reliable navigation.** Drag to look around, scroll or press `+`/`−` to zoom,
+  and double-click (or press `R`/`Home`) to return to the saved default view.
+  Mouse sensitivity is configurable and inertial panning is an optional
+  preference.
+- **Automatic rotation.** Start or stop with `Space` or the play button in the
+  header. Speed and "resume after manual navigation" are preferences.
+- **Saved viewing positions.** `Ctrl+S` stores yaw, pitch and zoom in an atomic
+  sidecar next to the image (`<image>.view.json`). Reopening the image restores
+  the same composition.
+- **Modern interface.** The charcoal/lime palette, typography, iconography and
+  54px top bar follow Panostitch 1.0.100.26. The filmstrip has numbered,
+  asynchronously loaded thumbnails and horizontal scrolling. Interface chrome
+  scales with the window.
+- **Filmstrip and fullscreen.** `F6` toggles the filmstrip. Fullscreen hides the
+  top bar after a few seconds of idle mouse movement and restores it when the
+  mouse moves. `Esc` leaves fullscreen.
+- **Optional technical panel.** `Ctrl+I` shows or hides yaw, pitch, FOV, source
+  and render resolution, texture layers, GPU limit, filtering, load time and the
+  file path. The technical values are hidden by default.
+- **Update button.** The header shows the version and has an Update button. It
+  checks the latest published GitHub Release for a newer `.deb`, downloads it and
+  offers to install it through `pkexec`/`apt`. See [Updates](#updates).
+- **Drag and drop.** Drop one or many images to open them; the drop target is
+  shown immediately.
+- **PanoStitch ready.** PanoView accepts one or more panorama paths on the
+  command line and opens the first immediately.
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/larrybogo/Panoview.git
-   cd Panoview
-   ```
+## Supported formats
 
-2. Install the build dependencies (Qt6 only; the viewer does not use OpenCV):
-   ```bash
-   sudo apt install build-essential cmake qt6-base-dev libgl1 libegl1
-   ```
+JPG/JPEG/JPE, PNG, TIF/TIFF, WebP and BMP.
 
-3. Build the project:
-   ```bash
-   cmake -S . -B build
-   cmake --build build -j
-   ```
+## Requirements
 
-4. Run the application:
-   ```bash
-   ./build/panoview
-   ```
+- Debian 13 (trixie) amd64 for the prebuilt package; the source builds against
+  Qt 6 on other Debian-based releases when the build dependencies are available
+- Qt 6: Core, Gui, Widgets, OpenGL, OpenGLWidgets, Concurrent and Network
+- OpenGL 3.3 core (software Mesa rendering works)
 
-5. (Optional) Build a .deb package:
-   ```bash
-   cd build && cpack -G DEB
-   ```
+## Build from source
 
-The package installs `/usr/bin/panoview`, its icon, desktop entry and samples under `/usr/share/panoview`.
-
-### From a package
-
-Install the built package with:
-
-```bash
-sudo dpkg -i build/panoview-1.0.3-Linux.deb
+```sh
+sudo apt install build-essential cmake qt6-base-dev libgl1 libegl1
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+./build/panoview
 ```
+
+To build the Debian package:
+
+```sh
+cd build
+cpack -G DEB
+sudo apt install ./panoview-1.1.0-Linux.deb
+```
+
+The package installs `/usr/bin/panoview`, the desktop entry, the application
+icon, documentation and the sample panoramas under
+`/usr/share/panoview/Sample 360 panos`.
 
 ## Usage
 
-1. Launch Panoview (via desktop icon or command line)
-2. Click "File" → "Open Panorama..." to load an image
-3. Use mouse drag to rotate the view
-4. Use keyboard shortcuts for additional controls (see menu for details)
-5. Use "Save Default View" to set your preferred starting position
+```text
+panoview [options] [images...]
 
-## Project Structure
+  -f, --fullscreen   start in fullscreen
+  -w, --windowed     start in a normal window
+      --no-splash    skip the splash screen
+  -h, --help         show command-line help
+  -v, --version      show the version
+```
 
-- `src/` - Source code
-- `icons/` - Application icons
-- `Sample 360 panos/` - Sample panoramic images for testing
-- `Screenshots/` - Application screenshots
-- `panoview.desktop` - Desktop entry for Linux
+With no image arguments PanoView opens the first bundled sample if one is
+available, otherwise it shows the drop/open empty state.
 
-## Notes
+From PanoStitch, launch the installed viewer with the finished panorama path:
 
-- The viewer loads very large panoramas but displays them at up to 4096×4096, which keeps the GL texture to a safe size.
-- The optional `src/inpaint_tripod.py` helper is separate and still requires OpenCV/numpy; it is not part of the viewer build.
+```sh
+panoview /path/to/finished-panorama.jpg
+panoview --windowed /path/to/finished-panorama.jpg
+```
+
+PanoStitch should locate `panoview` on `PATH` (normally `/usr/bin/panoview`).
+PanoView remains fully usable as a standalone application. The PanoStitch-side
+Preview Panorama action is a separate change in the Panostitch repository.
+
+## Controls
+
+| Action | Control |
+| --- | --- |
+| Look around | Mouse drag, arrow keys, `W` `A` `S` `D` |
+| Zoom | Mouse wheel, `+` / `−` |
+| Reset view | Double-click, `R`, `Home` |
+| Previous / next panorama | `PageUp` / `PageDown`, `[` / `]` |
+| Auto-rotation | `Space` or the play/pause button |
+| Show / hide filmstrip | `F6` |
+| Advanced information | `Ctrl+I` |
+| Fullscreen | `F11`; `Esc` leaves fullscreen |
+| Open panorama(s) | `Ctrl+O` |
+| Save default view | `Ctrl+S` |
+| Preferences | `Ctrl+,` |
+| Exit | `Ctrl+Q` |
+
+## Preferences
+
+`View → Preferences…` controls mouse sensitivity, inertial panning, auto-rotation
+speed and resume behaviour, starting in fullscreen and filmstrip visibility.
+`View → Show Filmstrip` and `F6` toggle the filmstrip without opening the
+preferences dialog.
+
+## Updates
+
+The Update button (and `Help → Check for Updates…`) reads the latest published
+GitHub Release of `larrybogo/Panoview` and compares the version in the release's
+`panoview_*.deb`/`panoview-*.deb` asset with the running version. If a newer
+asset exists, PanoView downloads it to the application cache and offers to install
+it. Installation uses `pkexec apt install --reinstall --allow-downgrades`.
+
+The update check uses unauthenticated GitHub API calls. It therefore works only
+when the repository and its releases are public; for a private repository (or
+when no release has been published) PanoView reports that no public release is
+available and offers to open the release page. See
+[docs/RELEASING.md](docs/RELEASING.md).
+
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| `src/main.cpp` | Application setup, command line, style and splash |
+| `src/mainwindow.*` | Menus, top bar, overlays, filmstrip wiring, preferences, update UI |
+| `src/viewer.*` | OpenGL widget, navigation, tiling, texture lifecycle |
+| `src/imageloader.*` | Worker-thread decoding, scaling and tile layout |
+| `src/shaders.h` | Equirectangular vertex/fragment shaders |
+| `src/filmstrip.*` | Numbered async thumbnails and horizontal scrolling |
+| `src/theme.*` | PANO SOFTWARE palette, stylesheet and icon tinting |
+| `src/preferencesdialog.*` | Saved viewer preferences dialog |
+| `src/updater.*` | GitHub release check, download and package install |
+| `src/viewstate.h` | Yaw/pitch/FOV sidecar persistence |
+| `src/version.h` | Version fallback |
+| `src/icons/` | Family-style icons rendered from the Panostitch icon set |
+| `assets/panoview.png` | PanoView application icon |
+| `docs/` | Architecture and release notes |
+| `Sample 360  panos/` | Bundled sample panoramas |
+
+## Development notes
+
+- Image decoding happens off the GUI thread with `QImage`; the filmstrip draws
+  `QImage` directly and creates no `QPixmap` in a worker.
+- `PANOVIEW_TEXTURE_BUDGET_MB` overrides the default 2048 MiB texture budget.
+  Oversized sources are decoded at a reduced size only when the budget requires
+  it.
+- `PANOVIEW_UPDATE_URL` and `PANOVIEW_UPDATE_REPO` can point the update checker at
+  a local test server or another repository.
+- `PANOVIEW_ASSETS` adds an asset search root.
+- The architecture is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## License
 
-MIT License - see the LICENSE file for details.
+MIT License — see [LICENSE](LICENSE).
 
-## Contact
-
-Built by Larry Bogo for 360 panorama enthusiasts.
+Built by Larry Bogo for 360° panorama enthusiasts.

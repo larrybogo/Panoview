@@ -1,10 +1,11 @@
-PANOVIEW - 360 PANORAMA VIEWER
-==============================
+PANOVIEW - PROFESSIONAL 360 PANORAMA VIEWER
+============================================
 
-Version: 1.0.3
-Platform: Linux (Debian)
-Dependencies: Qt6 (Core, Gui, Widgets, OpenGL, OpenGLWidgets, Concurrent), OpenGL
-(No OpenCV is required by the viewer.)
+Version: 1.1.0
+Platform: Linux (Debian and compatible)
+Dependencies: Qt6 (Core, Gui, Widgets, OpenGL, OpenGLWidgets, Concurrent,
+              Network), OpenGL 3.3, CMake and a C++17 compiler to build.
+              No OpenCV or Python runtime is required.
 
 BUILD FROM SOURCE
 -----------------
@@ -15,42 +16,65 @@ BUILD FROM SOURCE
 
 2. Configure and build:
 
-   cmake -S . -B build
+   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
    cmake --build build -j
 
 3. Run:
 
    ./build/panoview
 
-4. Optional .deb:
+4. Optional Debian package:
 
    cd build && cpack -G DEB
-
-INSTALL FROM A PACKAGE
-----------------------
-
-   sudo dpkg -i build/panoview-1.0.3-Linux.deb
+   sudo apt install ./panoview-1.1.0-Linux.deb
 
 The package installs:
 
    /usr/bin/panoview
-   /usr/share/panoview/Sample 360 panos/
    /usr/share/panoview/panoview.png
-   /usr/share/panoview/panoview-logo.png
+   /usr/share/panoview/Sample 360 panos/
    /usr/share/icons/hicolor/512x512/apps/panoview.png
    /usr/share/applications/panoview.desktop
+   /usr/share/doc/panoview/
+
+COMMAND LINE
+------------
+
+   panoview [options] [images...]
+
+   -f, --fullscreen   start in fullscreen
+   -w, --windowed     start in a normal window
+       --no-splash    skip the splash screen
+   -h, --help         show command-line help
+   -v, --version      show the version
+
+With no images, PanoView opens the first bundled sample if available. From
+PanoStitch, pass the finished panorama path:
+
+   panoview /path/to/finished-panorama.jpg
+   panoview --windowed /path/to/finished-panorama.jpg
+
+PanoView is also usable as a standalone application.
 
 USAGE FEATURES
 --------------
 
-- Navigation: prev/next buttons with fade animation and keyboard shortcuts
-- Film strip: thumbnails of the explicitly opened images
-- Drag-and-drop: drop any panorama image file onto the window to load it
-- Keyboard shortcuts:
-  - Arrow keys / W A S D: rotate view
-  - Mouse wheel / + -: zoom
-  - Ctrl+S: save default view
-- Status display: shows yaw/pitch/fov values and filename
+- Drag to look around; mouse wheel or + / - to zoom; double-click, R or Home
+  to reset to the saved default view.
+- Optional auto-rotation: Space or the play button. Speed and resume behaviour
+  are in Preferences.
+- Optional inertial panning and configurable mouse sensitivity.
+- Numbered filmstrip with asynchronous thumbnails; F6 shows or hides it.
+- Saved viewing positions are stored in <image>.view.json.
+- Ctrl+I opens the optional advanced information panel (yaw, pitch, FOV,
+  resolution, texture layers, GPU limit, filtering, load time, path).
+- F11 toggles fullscreen; Esc leaves fullscreen. The header auto-hides after a
+  few seconds of idle mouse movement while fullscreen.
+- Drag and drop one or more images. Unsupported files produce a clear message.
+- The header shows the current version and an Update button. The update check
+  uses GitHub Releases and needs a public repository with a published .deb
+  asset; see README.md and docs/RELEASING.md.
+- Supported formats: JPG/JPEG/JPE, PNG, TIF/TIFF, WebP and BMP.
 
-The optional src/inpaint_tripod.py helper requires Python OpenCV/numpy and is
-not part of the viewer build.
+The image pipeline, threading rules and tiling design are documented in
+docs/ARCHITECTURE.md.
