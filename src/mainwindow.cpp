@@ -126,7 +126,7 @@ public:
         m_right->setAttribute(Qt::WA_TranslucentBackground, true);
         m_rightLayout = new QHBoxLayout(m_right);
         m_rightLayout->setContentsMargins(0, 0, 0, 0);
-        m_rightLayout->setSpacing(8);
+        m_rightLayout->setSpacing(12);
 
         m_root->addWidget(m_left, 0, Qt::AlignVCenter);
         m_root->addStretch(1);
@@ -482,9 +482,11 @@ void MainWindow::buildUi()
 
     auto *mark = new QLabel(brand);
     mark->setObjectName(QStringLiteral("brandMark"));
-    mark->setPixmap(QPixmap(QStringLiteral(":/icons/mark.png"))
-                        .scaled(28, 28, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-    mark->setFixedSize(28, 28);
+    QPixmap capture(QStringLiteral(":/icons/capture.png"));
+    if (!capture.isNull())
+        capture.setDevicePixelRatio(capture.width() / 54.0);
+    mark->setPixmap(capture);
+    mark->setFixedSize(54, 26);
     mark->setAlignment(Qt::AlignCenter);
     mark->setAttribute(Qt::WA_TransparentForMouseEvents, true);
 
@@ -651,7 +653,7 @@ void MainWindow::buildUi()
 
     m_statusBar = statusBar();
     m_statusBar->setSizeGripEnabled(false);
-    m_statusBar->setFixedHeight(30);
+    m_statusBar->setFixedHeight(34);
     m_statusHint = new QLabel(tr("Drag to look · Scroll to zoom"), m_statusBar);
     m_statusHint->setObjectName(QStringLiteral("statusHint"));
     m_statusBar->addPermanentWidget(m_statusHint);

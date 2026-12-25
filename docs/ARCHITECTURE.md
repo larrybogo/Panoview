@@ -140,7 +140,9 @@ cost for folders containing hundreds of panoramas.
 
 `Theme` centralises the palette, application stylesheet and icon tinting. The
 base icons are white PNGs rendered from the Panostitch icon set and tinted at
-runtime; the application mark retains its own family colours. The header uses a
+runtime. The 54×26 capture emblem is the current PANO SOFTWARE family artwork
+(`src/icons/capture.png`); the square app/splash icon and dialog mark carry the
+PanoView wordmark (`assets/panoview.png`, `src/icons/mark.png`). The header uses a
 `TopBar` widget with an `ElidedLabel` title centred between the brand/menu group
 and the right-hand controls, and a resize rule that hides it when there is not
 enough space.

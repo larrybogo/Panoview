@@ -34,7 +34,8 @@ Current version: **1.1.0** — see [CHANGELOG.md](CHANGELOG.md).
 - **Modern interface.** The charcoal/lime palette, typography, iconography and
   54px top bar follow Panostitch 1.0.100.26. The filmstrip has numbered,
   visibility-driven async thumbnails and horizontal scrolling. Interface chrome
-  scales with the window.
+  scales with the window. The app icon and the 54×26 topbar capture emblem use
+  the current PANO SOFTWARE family artwork.
 - **Filmstrip and fullscreen.** `F6` toggles the filmstrip. Fullscreen hides the
   top bar after a few seconds of idle mouse movement and restores it when the
   mouse moves. `Esc` leaves fullscreen.
@@ -163,7 +164,7 @@ available and offers to open the release page. See
 | `src/updater.*` | GitHub release check, download and package install |
 | `src/viewstate.h` | Yaw/pitch/FOV sidecar persistence |
 | `src/version.h` | Version fallback |
-| `src/icons/` | Family-style icons rendered from the Panostitch icon set |
+| `src/icons/` | Panostitch UI icons plus the current capture emblem |
 | `assets/panoview.png` | PanoView application icon |
 | `packaging/panoviewer` | Panostitch-compatible `panoviewer` command wrapper |
 | `docs/` | Architecture and release notes |

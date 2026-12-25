@@ -56,7 +56,10 @@
   default.
 - Added a preferences dialog for mouse sensitivity, inertia, auto-rotation
   speed/resume, fullscreen startup and filmstrip visibility.
-- Added a new family-consistent PanoView icon.
+- Refreshed the branding to the current PANO SOFTWARE family artwork: a new
+  PanoView app/splash icon with the capture emblem and wordmark, the matching
+  54×26 topbar emblem, refreshed dialog/empty-state icons, and a 34px footer
+  matching Panostitch's proportions.
 - Fullscreen hides the top bar after a few seconds of mouse inactivity and
   restores it on movement. Exiting and re-entering fullscreen preserves the
   viewing position.
