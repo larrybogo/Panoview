@@ -33,7 +33,7 @@ Current version: **1.1.0** — see [CHANGELOG.md](CHANGELOG.md).
   the same composition.
 - **Modern interface.** The charcoal/lime palette, typography, iconography and
   54px top bar follow Panostitch 1.0.100.26. The filmstrip has numbered,
-  asynchronously loaded thumbnails and horizontal scrolling. Interface chrome
+  visibility-driven async thumbnails and horizontal scrolling. Interface chrome
   scales with the window.
 - **Filmstrip and fullscreen.** `F6` toggles the filmstrip. Fullscreen hides the
   top bar after a few seconds of idle mouse movement and restores it when the
@@ -157,7 +157,7 @@ available and offers to open the release page. See
 | `src/viewer.*` | OpenGL widget, navigation, tiling, texture lifecycle |
 | `src/imageloader.*` | Worker-thread decoding, scaling and tile layout |
 | `src/shaders.h` | Equirectangular vertex/fragment shaders |
-| `src/filmstrip.*` | Numbered async thumbnails and horizontal scrolling |
+| `src/filmstrip.*` | Numbered lazy-loaded thumbnails and horizontal scrolling |
 | `src/theme.*` | PANO SOFTWARE palette, stylesheet and icon tinting |
 | `src/preferencesdialog.*` | Saved viewer preferences dialog |
 | `src/updater.*` | GitHub release check, download and package install |
@@ -172,7 +172,9 @@ available and offers to open the release page. See
 ## Development notes
 
 - Image decoding happens off the GUI thread with `QImage`; the filmstrip draws
-  `QImage` directly and creates no `QPixmap` in a worker.
+  `QImage` directly and creates no `QPixmap` in a worker. Only on-screen cells
+  (plus one cell either side) are decoded, so large folders do not trigger a
+  full thumbnail pass.
 - `PANOVIEW_TEXTURE_BUDGET_MB` overrides the default 2048 MiB texture budget.
   On hardware drivers that expose NVIDIA/AMD free-memory information the
   automatic budget is half of the reported free VRAM (capped at 4096 MiB);

@@ -9,8 +9,10 @@
 #include <QLabel>
 #include <QPainter>
 #include <QPainterPath>
+#include <QResizeEvent>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QShowEvent>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWheelEvent>
@@ -169,6 +171,17 @@ FilmStrip::FilmStrip(QWidget *parent) : QWidget(parent)
     m_message->hide();
 
     m_pool.setMaxThreadCount(2);
+
+    m_visibleTimer = new QTimer(this);
+    m_visibleTimer->setSingleShot(true);
+    m_visibleTimer->setInterval(0);
+    connect(m_visibleTimer, &QTimer::timeout,
+            this, &FilmStrip::loadVisibleThumbnails);
+    connect(m_scroll->horizontalScrollBar(), &QScrollBar::valueChanged,
+            this, [this](int) {
+                if (m_visibleTimer)
+                    m_visibleTimer->start();
+            });
 }
 
 FilmStrip::~FilmStrip()
@@ -181,6 +194,9 @@ FilmStrip::~FilmStrip()
 
 void FilmStrip::clearThumbnails()
 {
+    if (m_visibleTimer)
+        m_visibleTimer->stop();
+    m_requested.clear();
     if (m_layout && m_message) {
         m_layout->removeWidget(m_message);
         m_message->hide();
@@ -242,10 +258,13 @@ void FilmStrip::setImages(const QStringList &paths, const QString &currentPath)
     for (int index = 0; index < m_paths.size(); ++index) {
         ThumbnailButton *button = addThumbnailButton(m_paths.at(index), index + 1);
         button->setCurrent(m_paths.at(index) == m_currentPath);
-        loadThumbnail(m_paths.at(index), m_generation, m_cancel);
     }
 
-    QTimer::singleShot(0, this, [this]() { scrollToCurrent(); });
+    QTimer::singleShot(0, this, [this]() {
+        scrollToCurrent();
+        if (m_visibleTimer)
+            m_visibleTimer->start();
+    });
 }
 
 void FilmStrip::setCurrent(const QString &path)
@@ -254,7 +273,11 @@ void FilmStrip::setCurrent(const QString &path)
     m_currentPath = absolute;
     for (auto it = m_buttons.cbegin(); it != m_buttons.cend(); ++it)
         it.value()->setCurrent(it.key() == absolute);
-    QTimer::singleShot(0, this, [this]() { scrollToCurrent(); });
+    QTimer::singleShot(0, this, [this]() {
+        scrollToCurrent();
+        if (m_visibleTimer)
+            m_visibleTimer->start();
+    });
 }
 
 void FilmStrip::scrollToCurrent()
@@ -303,6 +326,32 @@ void FilmStrip::loadThumbnail(const QString &path, quint64 generation,
     }));
 }
 
+void FilmStrip::loadVisibleThumbnails()
+{
+    if (!isVisible() || !m_scroll || !m_content || m_paths.isEmpty())
+        return;
+    const int viewportWidth = m_scroll->viewport()->width();
+    if (viewportWidth <= 0)
+        return;
+
+    const int first = m_scroll->horizontalScrollBar()->value();
+    const int last = first + viewportWidth;
+    // Decode one extra cell on either side so a scroll step does not show an
+    // empty placeholder. Buttons use content coordinates, like the scroll bar.
+    const QRect visible(first - kThumbWidth, 0,
+                        (last - first) + 2 * kThumbWidth,
+                        qMax(1, m_content->height()));
+    for (const QString &path : m_paths) {
+        if (m_requested.contains(path))
+            continue;
+        ThumbnailButton *button = m_buttons.value(path, nullptr);
+        if (!button || !button->geometry().intersects(visible))
+            continue;
+        m_requested.insert(path);
+        loadThumbnail(path, m_generation, m_cancel);
+    }
+}
+
 void FilmStrip::handleWheel(QWheelEvent *event)
 {
     int delta = event->angleDelta().y();
@@ -318,6 +367,11 @@ void FilmStrip::handleWheel(QWheelEvent *event)
 
 bool FilmStrip::eventFilter(QObject *watched, QEvent *event)
 {
+    if ((event->type() == QEvent::Resize || event->type() == QEvent::Show)
+        && (watched == m_scroll->viewport() || watched == m_content)) {
+        if (m_visibleTimer)
+            m_visibleTimer->start();
+    }
     if (event->type() == QEvent::Wheel
         && (watched == m_scroll->viewport() || watched == m_content
             || (qobject_cast<QAbstractButton *>(watched)
@@ -332,4 +386,18 @@ void FilmStrip::wheelEvent(QWheelEvent *event)
 {
     handleWheel(event);
     event->accept();
+}
+
+void FilmStrip::showEvent(QShowEvent *event)
+{
+    QWidget::showEvent(event);
+    if (m_visibleTimer)
+        m_visibleTimer->start();
+}
+
+void FilmStrip::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    if (m_visibleTimer)
+        m_visibleTimer->start();
 }

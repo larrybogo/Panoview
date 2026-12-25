@@ -124,12 +124,17 @@ that factor. Keyboard panning is a fixed 1° per press.
 
 `FilmStrip::setImages()` receives either the viewer's folder listing or the
 explicit multi-file playlist from `Viewer::navigationImages()`. It creates
-numbered `ThumbnailButton` cells synchronously and then decodes each thumbnail on
-a two-thread pool. Thumbnails are decoded at 208 × 144 (twice the display size)
-with `QImageReader`; only the GUI thread paints, and no `QPixmap` is created in a
-worker. Generation tokens discard results from an older folder selection.
-Buttons are fixed 104 × 72 cells; the filmstrip scrolls horizontally, responds to
-wheel events, and uses `ensureWidgetVisible` to keep the current frame in view.
+numbered `ThumbnailButton` cells synchronously. Decoding is visibility-driven:
+`loadVisibleThumbnails()` runs from a coalescing zero-interval timer and on
+scrollbar changes, viewport resizes and show events. It decodes the cells that
+intersect the viewport plus one 104px cell on either side; a requested-path set
+prevents duplicates. Decoding runs on a two-thread pool at 208 × 144 (twice the
+display size) with `QImageReader`. Only the GUI thread paints, and no `QPixmap`
+is created in a worker. Generation tokens discard results from an older folder
+selection. Buttons are fixed 104 × 72 cells; the filmstrip scrolls horizontally,
+responds to wheel events, and uses `ensureWidgetVisible` to keep the current
+frame in view. Eagerly decoding every thumbnail was the dominant CPU and memory
+cost for folders containing hundreds of panoramas.
 
 ## Interface and theme
 

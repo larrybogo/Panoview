@@ -47,6 +47,10 @@
   centred filename, version, Update, auto-rotation and fullscreen controls), a
   numbered filmstrip with asynchronous thumbnails and horizontal scrolling, and
   a 30px status bar.
+- Made filmstrip thumbnail decoding visibility-driven: only cells in view (plus
+  one cell either side) are decoded and cached. Folders with hundreds of
+  panoramas no longer start a full thumbnail decode pass; scrolling loads new
+  cells on demand.
 - Added an empty state, a drag-and-drop overlay and an optional advanced
   information panel. Yaw, pitch and FOV are no longer shown in the status bar by
   default.

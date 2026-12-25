@@ -4,6 +4,9 @@
 #include <QEnterEvent>
 #include <QHash>
 #include <QImage>
+#include <QResizeEvent>
+#include <QSet>
+#include <QShowEvent>
 #include <QStringList>
 #include <QThreadPool>
 #include <QWidget>
@@ -13,6 +16,7 @@
 class QHBoxLayout;
 class QLabel;
 class QScrollArea;
+class QTimer;
 class QWheelEvent;
 
 // One filmstrip cell. It paints QImage directly on the GUI thread, so the
@@ -65,21 +69,26 @@ signals:
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
     void wheelEvent(QWheelEvent *event) override;
+    void showEvent(QShowEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
 
 private:
     void clearThumbnails();
     ThumbnailButton *addThumbnailButton(const QString &path, int number);
     void loadThumbnail(const QString &path, quint64 generation,
                        const std::shared_ptr<std::atomic_bool> &cancel);
+    void loadVisibleThumbnails();
     void handleWheel(QWheelEvent *event);
 
     QScrollArea *m_scroll = nullptr;
     QWidget *m_content = nullptr;
     QHBoxLayout *m_layout = nullptr;
     QLabel *m_message = nullptr;
+    QTimer *m_visibleTimer = nullptr;
     QStringList m_paths;
     QString m_currentPath;
     QHash<QString, ThumbnailButton *> m_buttons;
+    QSet<QString> m_requested;
     QThreadPool m_pool;
     quint64 m_generation = 0;
     std::shared_ptr<std::atomic_bool> m_cancel;
